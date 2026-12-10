@@ -110,8 +110,11 @@ h2 small{font-size:.82rem; font-weight:500; color:var(--soft)}
 .rowl{font:800 13px "M PLUS Rounded 1c",sans-serif; fill:#14234B; text-anchor:middle}
 .coll{font:800 13px "M PLUS Rounded 1c",sans-serif; fill:#8A93A8; text-anchor:middle}
 .rail{font:800 17px sans-serif; text-anchor:middle} .rail.p{fill:#F0453A} .rail.m{fill:#2F6BE0}
-.wire{stroke:#F0453A; stroke-width:5.5; stroke-linecap:round}
-.wend{fill:#9E1C14}
+.wire{stroke-width:5.5; stroke-linecap:round}
+.wcase{stroke:#2A2F3A; stroke-width:8; stroke-linecap:round}
+.wend{fill:#3A4256}
+.wnum{font:900 8.5px "M PLUS Rounded 1c",sans-serif; text-anchor:middle; dominant-baseline:central}
+.wchip{display:inline-block; width:22px; height:7px; border-radius:4px; border:1.5px solid #2A2F3A; vertical-align:middle; margin-right:6px}
 .leg{stroke:#8E95A3; stroke-width:2.2; stroke-linecap:round}
 .ft{fill:#C3C8D2; stroke:#6C7383; stroke-width:.8}
 .rb{fill:#F6DDAE; stroke:#B8955A}
@@ -119,6 +122,12 @@ h2 small{font-size:.82rem; font-weight:500; color:var(--soft)}
 .pl.small{font-size:8px}
 .pm{font:800 10px sans-serif; fill:#F0453A; text-anchor:middle; paint-order:stroke; stroke:#FBFCFE; stroke-width:3px}
 .pm.minus{fill:#2F6BE0}
+.pbadge{font:900 9px sans-serif; fill:#fff; text-anchor:middle; dominant-baseline:central}
+.ptag{font:900 7.5px sans-serif; fill:#fff; text-anchor:middle; dominant-baseline:central}
+.flat{stroke:#FFD91A; stroke-width:3; stroke-linecap:round}
+.ledflat{stroke:#6B520A; stroke-width:3; stroke-linecap:round}
+.olegend{display:grid; grid-template-columns:auto 1fr; gap:6px 10px; align-items:center; margin:4px 0 10px; font-size:.86rem}
+.olegend svg{display:block}
 .cds{fill:#E2935F; stroke:#8A4D2A}
 .cdsl{fill:none; stroke:#FFF1DE; stroke-width:1.3}
 .capring{fill:#fff; stroke:#111; stroke-width:5; stroke-dasharray:44 9}
@@ -499,7 +508,16 @@ button:focus-visible,.key:focus-visible{outline:3px solid var(--orange); outline
         <div>
           <div class="boardwrap"><svg id="board" viewBox="0 0 740 418" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ブレッドボードの配線図"></svg><div id="notes"></div></div>
           <div class="btools"><span id="scrollHint" hidden>◀ 横にずらすと右側も見られます ▶</span><button class="small-btn" id="zoom" aria-pressed="false">大きく見る</button></div>
-          <div class="caution" id="caution" hidden><h3>⚠ 向きに気をつける部品</h3><ul id="cautionList"></ul><p class="cnote">下の部品をタップすると、その部品がボードのどこにあるか光ってわかります。</p></div>
+          <div class="caution" id="caution" hidden><h3>⚠ 向きに気をつける部品</h3>
+            <div class="olegend" aria-label="図の目印の見かた">
+              <svg width="54" height="16" viewBox="0 0 54 16"><circle cx="9" cy="8" r="6.5" fill="#E3262C" stroke="#fff"/><text x="9" y="8.3" class="pbadge">＋</text><circle cx="27" cy="8" r="6.5" fill="#2F6BE0" stroke="#fff"/><text x="27" y="8.3" class="pbadge">−</text></svg>
+              <span><b>＋</b>は長い足、<b>−</b>は短い足（LED・コンデンサ・マイク）</span>
+              <svg width="54" height="22" viewBox="0 0 54 22"><path d="M3 3H51V9Q51 20 27 20Q3 20 3 9Z" fill="#111"/><line x1="4" y1="3" x2="50" y2="3" stroke="#FFD91A" stroke-width="3" stroke-linecap="round"/></svg>
+              <span><b>黄色い線</b>は向きの目印。トランジスタ・メロディICは平らな面（文字のある面）、タクトスイッチは足が出ている辺</span>
+              <svg width="54" height="14" viewBox="0 0 54 14"><rect x="1" y="2" width="14" height="10" rx="3" fill="#1F8A4C"/><text x="8" y="7.3" class="ptag">B</text><rect x="20" y="2" width="14" height="10" rx="3" fill="#7A5AC8"/><text x="27" y="7.3" class="ptag">C</text><rect x="39" y="2" width="14" height="10" rx="3" fill="#2F6BE0"/><text x="46" y="7.3" class="ptag">E</text></svg>
+              <span>足の名前。その穴にその足をさす（トランジスタ・センサー）</span>
+            </div>
+            <ul id="cautionList"></ul><p class="cnote">下の部品をタップすると、その部品がボードのどこにあるか光ってわかります。</p></div>
         </div>
         <div class="side">
           <div class="box" id="fullPane"><h3>部品をタップ</h3><p id="focusInfo"></p></div>
@@ -713,6 +731,22 @@ const YR=[34,74,100,126,152,178,236,262,288,314,340,380];
 const XC=c=>24+(c-1)*26;
 const P=s=>[XC(+s.slice(1)), YR[ROWS.indexOf(s[0])]];
 const HN=s=>s[0]+'-'+s.slice(1);
+// ---- ジャンパー線の長さと色（サンハヤト ジャンプワイヤパック SKS-01〜05 に合わせる） ----
+// 実物のブレッドボードでの位置（1マス=2.54mm）。E と F の間（中央のみぞ）は3マス、電源ライン（X・Y）と A・J の間は2マス。
+const PITCH_ROW={X:-2,A:0,B:1,C:2,D:3,E:4,F:7,G:8,H:9,I:10,J:11,Y:13};
+const JW={
+  1:{c:'#D3D8E0',t:'#2A2F3A',lab:'銀',mm:'2.54',model:'SKS-01'},
+  2:{c:'#E3262C',t:'#FFFFFF',lab:'赤',mm:'5.08',model:'SKS-02'},
+  3:{c:'#FF8F1F',t:'#2A2F3A',lab:'オレンジ',mm:'7.62',model:'SKS-03'},
+  4:{c:'#FFD91A',t:'#2A2F3A',lab:'黄',mm:'10.16',model:'SKS-04'},
+  5:{c:'#2E9B4A',t:'#FFFFFF',lab:'緑',mm:'12.70',model:'SKS-05'},
+  0:{c:'#7A5AC8',t:'#FFFFFF',lab:'むらさき',mm:'',model:''}   // パックにない長さ・ななめ
+};
+function wireLen(p){
+  const dc=Math.abs(+p.a.slice(1)-+p.b.slice(1)), dr=Math.abs(PITCH_ROW[p.a[0]]-PITCH_ROW[p.b[0]]);
+  return (dc&&dr) ? -1 : dc+dr;   // -1 = ななめ
+}
+function wireSpec(p){ const n=wireLen(p); return {n, ...(JW[n]||JW[0])}; }
 const $=s=>document.querySelector(s);
 const BAND={black:'#1f1f1f',brown:'#8B4A1E',red:'#D9312B',orange:'#F08A24',yellow:'#F5D000',green:'#1FA34A',blue:'#1E6FD9',violet:'#8A3FD1',gray:'#9A9A9A',gold:'#C9A227'};
 const RES={'10k':{lab:'10kΩ',b:['brown','black','orange'],t:'茶・黒・橙'},'22k':{lab:'22kΩ',b:['red','red','orange'],t:'赤・赤・橙'},'4.7k':{lab:'4.7kΩ',b:['yellow','violet','red'],t:'黄・紫・赤'},
@@ -773,11 +807,22 @@ const momentary=()=>sel.sound||sel.ir;
 function renderAll(){}
 // ---- 部品の描画 ----
 function legs(a,b){ const [ax,ay]=P(a),[bx,by]=P(b); return `<line x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" class="leg"/><circle cx="${ax}" cy="${ay}" r="2.8" class="ft"/><circle cx="${bx}" cy="${by}" r="2.8" class="ft"/>`; }
+// 向きのある部品の目印
+const PB=(x,y,plus)=>`<circle cx="${x}" cy="${y}" r="5.6" fill="${plus?'#E3262C':'#2F6BE0'}" stroke="#fff" stroke-width="1.2"/><text x="${x}" y="${y+.3}" class="pbadge">${plus?'＋':'−'}</text>`;
+const PIN_C={E:'#2F6BE0',C:'#7A5AC8',B:'#1F8A4C','V+':'#E3262C','V−':'#2F6BE0',Vo:'#1F8A4C'};
+const PT=(x,y,t)=>{const w=t.length>1?15:10; return `<rect x="${x-w/2}" y="${y-5}" width="${w}" height="10" rx="3" fill="${PIN_C[t]||'#14234B'}" stroke="#fff" stroke-width="1"/><text x="${x}" y="${y+.3}" class="ptag">${t}</text>`;};
+// トランジスタ（C1815・A1015）は平らな面を見て左から E・C・B。平らな面が上（body:down）なら画面の左から B・C・E。
+const trPins=p=>p.body!=='up'?['B','C','E']:['E','C','B'];
 function partSVG(p,i){
   let s='';
   const mid=(a,b)=>{const [ax,ay]=P(a),[bx,by]=P(b); return [(ax+bx)/2,(ay+by)/2,Math.atan2(by-ay,bx-ax)*180/Math.PI];};
   switch(p.t){
-    case 'wire':{ const [ax,ay]=P(p.a),[bx,by]=P(p.b); s=`<line x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" class="wire"/><circle cx="${ax}" cy="${ay}" r="2.6" class="wend"/><circle cx="${bx}" cy="${by}" r="2.6" class="wend"/>`; break; }
+    case 'wire':{ const [ax,ay]=P(p.a),[bx,by]=P(p.b), w=wireSpec(p), mx=(ax+bx)/2, my=(ay+by)/2;
+      const num = w.n>0 ? w.n : '';
+      s=`<line x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" class="wcase"/><line x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" class="wire" stroke="${w.c}"/>`+
+        `<circle cx="${ax}" cy="${ay}" r="2.6" class="wend"/><circle cx="${bx}" cy="${by}" r="2.6" class="wend"/>`+
+        (num!==''?`<circle cx="${mx}" cy="${my}" r="6.2" fill="${w.c}" stroke="#2A2F3A" stroke-width="1.3"/><text x="${mx}" y="${my+.5}" class="wnum" fill="${w.t}">${num}</text>`:'');
+      break; }
     case 'res':{ const [mx,my,a]=mid(p.a,p.b); const r=RES[p.v];
       s=legs(p.a,p.b)+`<g transform="translate(${mx} ${my}) rotate(${a})"><rect x="-15" y="-5.5" width="30" height="11" rx="5" class="rb"/>`+
         r.b.map((c,k)=>`<rect x="${-10+k*5}" y="-5.5" width="3" height="11" fill="${BAND[c]}"/>`).join('')+`<rect x="9" y="-5.5" width="2.5" height="11" fill="${BAND.gold}"/></g>`;
@@ -785,13 +830,18 @@ function partSVG(p,i){
     case 'cds':{ const [mx,my,a]=mid(p.a,p.b); const vert=Math.abs(Math.abs(a)-90)<20;
       s=legs(p.a,p.b)+`<circle cx="${mx}" cy="${my}" r="9" class="cds"/><path d="M${mx-4.5} ${my-4} h7 v2.7 h-7 v2.7 h7 v2.7 h-7" class="cdsl"/>`+
         (vert?`<text x="${mx-12}" y="${my+3}" class="pl" text-anchor="end">CdS</text>`:`<text x="${mx}" y="${my-12}" class="pl">CdS</text>`); break; }
-    case 'cap':{ const [mx,my]=mid(p.plus,p.minus); const [px,py]=P(p.plus); s=legs(p.plus,p.minus)+`<circle cx="${mx}" cy="${my}" r="${p.v==='1µF'?8:10}" class="capring"/><text x="${mx}" y="${my+(p.v==='1µF'?18:21)}" class="pl small">${p.v}</text><text x="${px}" y="${py-7}" class="pm">＋</text>`; break; }
+    case 'cap':{ const [mx,my]=mid(p.plus,p.minus); const [px,py]=P(p.plus); s=legs(p.plus,p.minus)+`<circle cx="${mx}" cy="${my}" r="${p.v==='1µF'?8:10}" class="capring"/><text x="${mx}" y="${my+(p.v==='1µF'?18:21)}" class="pl small">${p.v}</text>`+PB(px,py-9,true)+(()=>{const [qx,qy]=P(p.minus); return PB(qx,qy-9,false);})(); break; }
     case 'led':{ const [mx,my]=mid(p.plus,p.minus); const [px,py]=P(p.plus),[nx,ny]=P(p.minus);
-      s=legs(p.plus,p.minus)+`<circle cx="${mx}" cy="${my}" r="26" fill="url(#glow)" class="glow" opacity="0"/><circle cx="${mx}" cy="${my}" r="8" class="ledb"/><text x="${px+1}" y="${py-7}" class="pm">＋</text><text x="${nx-1}" y="${ny-7}" class="pm minus">−</text>`; break; }
+      s=legs(p.plus,p.minus)+`<circle cx="${mx}" cy="${my}" r="26" fill="url(#glow)" class="glow" opacity="0"/><circle cx="${mx}" cy="${my}" r="8" class="ledb"/>`;
+      { const L=Math.hypot(nx-mx,ny-my)||1, ux=(nx-mx)/L, uy=(ny-my)/L, cx=mx+ux*5.6, cy=my+uy*5.6;   // −側の平らな切りかき
+        s+=`<line x1="${cx-uy*5.8}" y1="${cy+ux*5.8}" x2="${cx+uy*5.8}" y2="${cy-ux*5.8}" class="ledflat"/>`; }
+      s+=PB(px,py-9,true)+PB(nx,ny-9,false); break; }
     case 'tr': case 'mel':{
       const pts=p.pins.map(P); const x0=pts[0][0], y0=pts[0][1]; const dn=p.body!=='up'?1:-1;
       const d=`M ${x0-13} ${y0+3*dn} H ${x0+65} V ${y0+12*dn} Q ${x0+65} ${y0+29*dn} ${x0+26} ${y0+29*dn} Q ${x0-13} ${y0+29*dn} ${x0-13} ${y0+12*dn} Z`;
-      s=pts.map(([x,y])=>`<line x1="${x}" y1="${y}" x2="${x}" y2="${y+4*dn}" class="tleg"/><circle cx="${x}" cy="${y}" r="2.6" class="ft"/>`).join('')+`<path d="${d}" class="trb"/>`;
+      s=pts.map(([x,y])=>`<line x1="${x}" y1="${y}" x2="${x}" y2="${y+4*dn}" class="tleg"/><circle cx="${x}" cy="${y}" r="2.6" class="ft"/>`).join('')+`<path d="${d}" class="trb"/>`+
+        `<line x1="${x0-11}" y1="${y0+3*dn}" x2="${x0+63}" y2="${y0+3*dn}" class="flat"/>`;   // 黄色い線＝平らな面
+      if(p.t==='tr'){ const L=trPins(p); s+=pts.map(([x,y],k)=>PT(x,y-11*dn,L[k])).join(''); }
       const ly=y0+16*dn; s+=`<rect x="${x0+6}" y="${ly-6}" width="40" height="12" rx="1.5" class="trl"/><text x="${x0+26}" y="${ly+3.5}" class="trt">${p.t==='mel'?'メロディ':p.name}</text>`; break; }
     case 'vr':{
       const pts=p.pins.map(P); const xs=pts.map(q=>q[0]), ys=pts.map(q=>q[1]);
@@ -804,20 +854,26 @@ function partSVG(p,i){
     case 'sw':{
       const pts=p.pins.map(P); const xs=pts.map(q=>q[0]), ys=pts.map(q=>q[1]);
       const x1=Math.min(...xs)-8,x2=Math.max(...xs)+8,y1=Math.min(...ys)-8,y2=Math.max(...ys)+8;
-      s=`<rect x="${x1}" y="${y1}" width="${x2-x1}" height="${y2-y1}" rx="3" class="swb"/>`+pts.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.5" class="swd"/>`).join('')+
+      // 足が出ている辺（左右）＝黄色い線。向かい合う足（横のペア）は中でいつもつながっている
+      s=pts.map(([x,y])=>{const L=x===Math.min(...xs); return `<rect x="${L?x1-6:x2}" y="${y-2}" width="6" height="4" fill="#8E95A3"/>`;}).join('')+
+        `<rect x="${x1}" y="${y1}" width="${x2-x1}" height="${y2-y1}" rx="3" class="swb"/>`+
+        `<line x1="${x1}" y1="${y1+3}" x2="${x1}" y2="${y2-3}" class="flat"/><line x1="${x2}" y1="${y1+3}" x2="${x2}" y2="${y2-3}" class="flat"/>`+
+        pts.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.5" class="swd"/>`).join('')+
         `<circle cx="${(x1+x2)/2}" cy="${(y1+y2)/2}" r="15" class="swc" id="swcap"/>`; break; }
     case 'pir':{
       const a=P(p.vp),b=P(p.vo),c=P(p.vm); const cx=(a[0]+c[0])/2, cy=(a[1]+b[1])/2;
       s=`<circle cx="${cx}" cy="${cy}" r="40" class="pirring"/><circle cx="${cx}" cy="${cy}" r="35" fill="url(#dome)"/>`+
-        [a,b,c].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4" class="dot"/>`).join('')+`<text x="${cx}" y="${cy-18}" class="pirt">人感</text>`; break; }
+        [a,b,c].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4" class="dot"/>`).join('')+`<text x="${cx}" y="${cy-18}" class="pirt">人感</text>`+
+        [[a,'V+'],[b,'Vo'],[c,'V−']].map(([[x,y],t])=>PT(x,y+11,t)).join(''); break; }
     case 'mic':{
       const a=P(p.plus),b=P(p.minus); const cx=(a[0]+b[0])/2, cy=a[1]+ (a[1]>200?-4:4);
       s=`<circle cx="${cx}" cy="${cy}" r="22" class="micring"/><circle cx="${cx}" cy="${cy}" r="17" fill="url(#mesh)" class="micin"/>`+[a,b].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4" class="dot"/>`).join('')+
-        `<text x="${a[0]+3}" y="${a[1]-8}" class="pm">＋</text>`; break; }
+        PB(a[0],a[1]-10,true)+PB(b[0],b[1]-10,false); break; }
     case 'ir':{
       const pts=[P(p.vp),P(p.vm),P(p.vo)]; const x0=pts[0][0], y0=pts[0][1];
       s=pts.map(([x,y])=>`<line x1="${x}" y1="${y}" x2="${x}" y2="${y-9}" class="tleg"/><circle cx="${x}" cy="${y}" r="2.6" class="ft"/>`).join('')+
-        `<path d="M ${x0+12} ${y0-30} A 14 13 0 0 1 ${x0+40} ${y0-30} Z" class="irdome"/><rect x="${x0-13}" y="${y0-31}" width="78" height="22" class="irb"/><text x="${x0+26}" y="${y0-16}" class="irt">赤外線</text>`; break; }
+        `<path d="M ${x0+12} ${y0-30} A 14 13 0 0 1 ${x0+40} ${y0-30} Z" class="irdome"/><rect x="${x0-13}" y="${y0-31}" width="78" height="22" class="irb"/><text x="${x0+26}" y="${y0-47}" class="irt">赤外線</text>`+
+        [['V+',0],['V−',1],['Vo',2]].map(([t,k])=>PT(pts[k][0],y0-20,t)).join(''); break; }
     case 'spk':{
       const [ax,ay]=P(p.a),[bx,by]=P(p.b); const sx=692, sy=(ay+by)/2;
       s=`<line x1="${ax}" y1="${ay}" x2="${sx-30}" y2="${sy-24}" class="spkw red"/><line x1="${bx}" y1="${by}" x2="${sx-26}" y2="${sy+28}" class="spkw"/>`+
@@ -862,18 +918,24 @@ function info(p){
   const r=RES[p.v];
   const RROLE={'10k':'トランジスタに流す電気の量を決める抵抗です。','22k':'次のトランジスタのスイッチを入れる電気を調整する抵抗です。','4.7k':'電気の量を決める抵抗です。','1k':'電気の量を決める抵抗です。','68k':'電気の量を決める抵抗です。','200k':'電気の量を決める抵抗です。','150':'メロディICに流す電気の量を決める抵抗です。'};
   switch(p.t){
-    case 'wire': return {cat:0,name:'ジャンパー線',how:`${HN(p.a)} と ${HN(p.b)} をつなぐ`,role:'部品と部品をつなぐ線です。両はしだけがつながります。'};
+    case 'wire': { const w=wireSpec(p);
+      const name = JW[w.n] ? `ジャンパー線 ${w.lab}（${w.n}マス・${w.mm}mm）` : w.n<0 ? 'ジャンパー線（ななめ・やわらかい線）' : `ジャンパー線（${w.n}マス・長い線）`;
+      const extra = w.n===1 ? 'となりの穴どうしをつなぐ、いちばん短い銀色（はだか）の線です。' : JW[w.n] ? '' : 'パックにない長さなので、長い線やビニール線を切って使います。';
+      const via = p.via ? `長い線のかわりに、2本の線で ${p.via}（中でつながっている列）を通してつなぎます。この列にはほかの部品をささないでください。` : '';
+      return {cat:w.n>0?w.n/10:0.9,name,chip:w.c,how:`${HN(p.a)} と ${HN(p.b)} をつなぐ`,role:'部品と部品をつなぐ線です。両はしだけがつながります。'+extra+via}; }
     case 'res': return {cat:1,name:`抵抗 ${r.lab}（${r.t}）`,how:`${HN(p.a)} と ${HN(p.b)} に差す`,role:RROLE[p.v]||'電気の量を決める抵抗です。',bands:r.t};
     case 'cds': return {cat:2,name:'CdS（光センサー）',how:`${HN(p.a)} と ${HN(p.b)} に差す`,role:'まわりの明るさを感じるセンサーです。明るいほど電気を通しやすくなります。'};
     case 'pir': return {cat:2,name:'人感センサー',how:`V+ を ${HN(p.vp)}、Vo を ${HN(p.vo)}、V− を ${HN(p.vm)} に差す`,role:'人の動きを感じるセンサーです。人がいると Vo から電気を送り出します。',warn:'3本の足に V+・Vo・V− の役わりがあります。向きをまちがえると動きません。'};
     case 'mic': return {cat:2,name:'マイク',how:`＋ を ${HN(p.plus)}、− を ${HN(p.minus)} に差す`,role:'音を電気の信号に変えるセンサーです。',warn:'＋と−の向きがあります。'};
     case 'ir': return {cat:2,name:'赤外線受光センサー',how:`V+ を ${HN(p.vp)}、V− を ${HN(p.vm)}、Vo を ${HN(p.vo)} に差す`,role:'リモコンなどの赤外線を受けると反応するセンサーです。',warn:'3本の足に役わりがあります。向きに注意。'};
     case 'tr': { const nm=p.name==='1015'?'A1015':'C1815';
-      return {cat:3,name:`トランジスタ ${nm}`,how:`${p.pins.map(HN).join('・')} に差す（丸い側の向きを図と同じに）`,
-        role:'小さな電気で、大きな電気を流したり止めたりするスイッチのはたらきをします。',warn:'平らな面・丸い面の向きと、3本の足（E・C・B）の並びに注意。逆向きだと正しく動きません。'}; }
-    case 'mel': return {cat:3,name:'メロディIC',how:`${p.pins.map(HN).join('・')} に差す（丸い側の向きを図と同じに）`,role:'電気が流れるとメロディを鳴らす部品です。',warn:'向きがあります。丸い面を図と同じ向きに。'};
+      return {cat:3,name:`トランジスタ ${nm}`,how:`平らな面（文字のある面・図の黄色い線）を${p.body!=='up'?'上（＋ライン側）':'下（−ライン側）'}に向けて、${p.pins.map((h,k)=>trPins(p)[k]+'を'+HN(h)).join('、')} に差す`,
+        role:'小さな電気で、大きな電気を流したり止めたりするスイッチのはたらきをします。',warn:'平らな面（文字のある面）を、図の黄色い線の向きに合わせます。平らな面を自分に向けると、左から E・C・B。逆向きだと正しく動きません。'}; }
+    case 'mel': return {cat:3,name:'メロディIC',how:`平らな面（図の黄色い線）を${p.body!=='up'?'上（＋ライン側）':'下（−ライン側）'}に向けて、${p.pins.map(HN).join('・')} に差す`,role:'電気が流れるとメロディを鳴らす部品です。',warn:'平らな面を、図の黄色い線の向きに合わせます。'};
     case 'cap': return {cat:4,name:`コンデンサ ${p.v}`,how:`＋（長い足）を ${HN(p.plus)}、− を ${HN(p.minus)} に差す`,role:'電気を一時的にためて、少しずつ流す部品です。これが「ゆっくり消える（または鳴りやむ）」時間をつくります。',warn:'＋（長い足）と−（短い足）の向きがあります。逆に差すとこわれることがあります。'};
-    case 'sw': return {cat:4,name:'押しボタンスイッチ',how:`${p.pins.map(HN).join('・')} に差す`,role:'押すと、コンデンサにたまった電気を逃がして、すぐにリセットするボタンです。'};
+    case 'sw': { const cs=[...new Set(p.pins.map(h=>h.slice(1)))].sort((a,b)=>a-b);
+      return {cat:4,name:'押しボタンスイッチ（タクトスイッチ）',how:`足が出ている辺（図の黄色い線）を左右（${cs[0]}列側と${cs[1]}列側）に向けて、${p.pins.map(HN).join('・')} に差す`,role:'押すと、コンデンサにたまった電気を逃がして、すぐにリセットするボタンです。',
+        warn:'4本の足のうち、向かい合う足どうしは中でいつもつながっています。足が出ている辺を図の黄色い線（左右）に合わせます。90°回してさすと、押さなくてもつながったままになり、回路が動きません。'}; }
     case 'vr': return p.v==='1M'
       ? {cat:4,name:'半固定抵抗 1MΩ',how:`${p.pins.map(HN).join('・')} に差す`,role:'つまみを回すと、ゆっくり消える（鳴りやむ）までの時間を変えられます。'}
       : {cat:4,name:'半固定抵抗 100kΩ',how:`${p.pins.map(HN).join('・')} に差す`,role:'つまみを回すと、どれくらいの明るさで反応するか（感度）を変えられます。'};
@@ -881,7 +943,34 @@ function info(p){
     case 'spk': return {cat:6,name:'スピーカー',how:`線を ${HN(p.a)} と ${HN(p.b)} につなぐ`,role:'メロディICの信号を音にして鳴らす部品です。'};
   }
 }
-function ordered(parts){ return parts.map((p,i)=>({p,i,f:info(p)})).sort((a,b)=>a.f.cat-b.f.cat||a.i-b.i).map(x=>x.p); }
+// パックにない長い線（6マス以上）は、あいている列（A〜E または F〜J。同じ列の5つの穴は中でつながっている）を
+// 中継にして、パックの線2本に分ける。例：E-21〜Y-21（9マス）→ E-21〜F-21（オレンジ3マス）＋ J-21〜Y-21（赤2マス）
+function splitLong(parts){
+  const used=new Set(); for(const p of parts) for(const h of holesOf(p)) used.add(h);
+  const HALVES=['ABCDE','FGHIJ'], out=[];
+  for(let p of parts){
+    // 電源ライン（X・Y）は横一列ぜんぶつながっているので、ななめ線は電源側のはしを真上・真下の穴にずらしてまっすぐにする
+    if(p.t==='wire' && wireLen(p)<0){
+      const [r,o]='XY'.includes(p.a[0])?[p.a,p.b]:'XY'.includes(p.b[0])?[p.b,p.a]:[null,null];
+      if(r && !used.has(r[0]+o.slice(1))){ used.delete(r); p={...p,a:r[0]+o.slice(1),b:o}; used.add(p.a); }
+    }
+    const c=p.t==='wire'?p.a.slice(1):null;
+    if(!c || c!==p.b.slice(1) || wireLen(p)<=5){ out.push(p); continue; }
+    const [r1,r2]=[p.a[0],p.b[0]].sort((x,y)=>PITCH_ROW[x]-PITCH_ROW[y]);
+    let done=false;
+    for(const H of HALVES){
+      const lo=H[0], hi=H[4];
+      if(!(PITCH_ROW[r1]<PITCH_ROW[lo] && PITCH_ROW[hi]<PITCH_ROW[r2])) continue;   // 両はしの間にある列だけ
+      if([...H].some(r=>used.has(r+c))) continue;                                     // その列に部品があれば使えない
+      const w1={t:'wire',a:r1+c,b:lo+c}, w2={t:'wire',a:hi+c,b:r2+c};
+      if(wireLen(w1)>5||wireLen(w2)>5) continue;
+      w1.via=w2.via=`${lo}-${c}〜${hi}-${c}`; out.push(w1,w2); used.add(lo+c); used.add(hi+c); done=true; break;
+    }
+    if(!done) out.push(p);
+  }
+  return out;
+}
+function ordered(parts){ parts=splitLong(parts); return parts.map((p,i)=>({p,i,f:info(p)})).sort((a,b)=>a.f.cat-b.f.cat||a.i-b.i).map(x=>x.p); }
 
 // ---- 画面更新 ----
 const WARN_ORDER=['LED','コンデンサ','トランジスタ','メロディIC','人感センサー','マイク','赤外線受光センサー'];
@@ -935,8 +1024,8 @@ function renderMemo(base,kd){
   $('.memo').hidden=false;
 }
 function renderPlist(parts){
-  const cnt=new Map(); for(const p of parts){ const n=info(p).name; cnt.set(n,(cnt.get(n)||0)+1); }
-  $('#plist').innerHTML=[...cnt].map(([n,c])=>`<li><span>${n}</span><b>${c}</b></li>`).join('');
+  const cnt=new Map(), chip=new Map(); for(const p of parts){ const f=info(p), n=f.name; cnt.set(n,(cnt.get(n)||0)+1); if(f.chip) chip.set(n,f.chip); }
+  $('#plist').innerHTML=[...cnt].map(([n,c])=>`<li><span>${chip.has(n)?`<i class="wchip" style="background:${chip.get(n)}"></i>`:''}${n}</span><b>${c}</b></li>`).join('');
 }
 function renderBasics(){
   const s=BASICS[bStep];
