@@ -266,6 +266,20 @@ h2 small{font-size:.82rem; font-weight:500; color:var(--soft)}
 .pdfbtn{background:#0A6B7A; border-color:#0A6B7A; color:#fff; font-weight:700}
 /* ステップ7：トランジスタじっけん室 */
 .trlab{margin-top:14px; border:2px solid #CFE3EA; border-radius:14px; background:#FBFEFF; padding:12px}
+.semi3{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:8px}
+.semi3 .sc{border-radius:12px; padding:10px 8px; text-align:center; border:2px solid}
+.semi3 .sc b.k{display:block; font-family:"M PLUS Rounded 1c",sans-serif; font-weight:800; font-size:1.05rem}
+.semi3 .sc .d{font-size:.86rem; font-weight:700; margin:4px 0}
+.semi3 .sc .e{font-size:.8rem; color:#555}
+.semi3 .sc svg{width:100%; max-width:120px; height:auto; display:block; margin:4px auto}
+.semi3 .c1{border-color:#E0A21A; background:#FFF8E6} .semi3 .c1 b.k{color:#A86E00}
+.semi3 .c2{border-color:#2F9BD8; background:#EEF8FE} .semi3 .c2 b.k{color:#0A6B9A}
+.semi3 .c3{border-color:#9AA3AE; background:#F4F5F7} .semi3 .c3 b.k{color:#4A5260}
+.semi3 .flow{animation:semiFlow 1s linear infinite}
+.semi3 .flow.slow{animation-duration:1.6s}
+@keyframes semiFlow{to{stroke-dashoffset:-16}}
+.semiNote{margin:8px 0 0; font-size:.88rem; background:#fff; border-left:4px solid #2F9BD8; padding:6px 10px; border-radius:6px}
+@media (max-width:560px){ .semi3{grid-template-columns:1fr} }
 .trlab h4{margin:0 0 4px; font-family:"M PLUS Rounded 1c",sans-serif; font-weight:800; font-size:1.05rem; color:#0A6B7A}
 .trlab .tlsub{margin:0 0 8px; font-size:.9rem; color:var(--soft)}
 .trlab svg{display:block; width:100%; height:auto; max-height:360px; background:#fff; border-radius:10px; border:1px solid var(--line)}
@@ -333,6 +347,15 @@ h2 small{font-size:.82rem; font-weight:500; color:var(--soft)}
 .calc output{font-family:"M PLUS Rounded 1c",sans-serif; font-weight:800; text-align:right}
 .cres{margin:10px 0 6px; font-size:1.02rem}
 .cres b{font-family:"M PLUS Rounded 1c",sans-serif; font-size:1.45rem; color:#6B3FD6}
+.fdot{fill:#E0761A; stroke:#fff; stroke-width:1}
+.fdot.w{fill:#1E6FD9} .fdot.r{fill:#E8402F} .fdot.b{fill:#2F6FE0} .fdot.g{fill:#1FA463} .fdot.s{fill:#2F9BD8}
+.cflow svg{width:100%; max-width:440px; display:block; margin:10px auto 0; background:#fff; border-radius:10px}
+.looplab{background:var(--tint); border-radius:12px; padding:10px; margin:10px 0}
+.looplab .lbtns{display:flex; gap:6px; flex-wrap:wrap; justify-content:center}
+.lbtn{border:2px solid #CFD6E3; background:#fff; border-radius:99px; padding:6px 14px; font-weight:700; cursor:pointer; font-size:.9rem}
+.lbtn[aria-pressed="true"]{background:#0A6B7A; color:#fff; border-color:#0A6B7A}
+.looplab .fig{max-height:240px; max-width:460px; margin:6px auto 0; display:block}
+.lmsg{text-align:center; font-weight:700; margin:4px 0 0; color:#0A6B7A} .lmsg.bad{color:#C62F1F}
 .cbar{height:12px; border-radius:99px; background:#fff; overflow:hidden} #cBar{height:100%; width:0; background:linear-gradient(90deg,#B9A2F5,#6B3FD6); transition:width .15s}
 .lnav{display:flex; gap:10px; margin-top:14px}
 .lnav button{flex:1; font:inherit; font-family:"M PLUS Rounded 1c",sans-serif; font-weight:800; border:2px solid var(--violet); border-radius:12px; padding:11px; background:#fff; color:#6B3FD6; cursor:pointer}
@@ -1340,6 +1363,21 @@ const fL=(x,y,s,anc,cls)=>fTx(x,y,s,0,cls,anc);
 const fW=pts=>`<polyline class="fg-l" points="${pts}"/>`;
 const fDot=(x,y)=>`<circle cx="${x}" cy="${y}" r="3.2" class="fg-k"/>`;
 const fSvg=(vb,body,lab)=>`<svg class="fig" viewBox="${vb}" role="img" aria-label="${lab||''}">${body}</svg>`;
+// ── アニメーション（③しくみを知るの中だけ動かす。①の解説や確認テストの図は止まったまま） ──
+const ANIM_OK=!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+let figAnim=false;
+const withAnim=fn=>{ const o=figAnim; figAnim=ANIM_OK; try{ return fn(); } finally{ figAnim=o; } };
+// d の道にそって、電気のつぶを流す
+function fFlow(d,o){ if(!figAnim) return ''; o=o||{}; const n=o.n||4, dur=o.dur||3, r=o.r||3.2, cls=o.cls||'fdot'; let s='';
+  for(let i=0;i<n;i++){ const b=(-dur*i/n).toFixed(2)+'s';
+    s+=`<circle r="${r}" class="${cls}"><animateMotion dur="${dur}s" begin="${b}" repeatCount="indefinite" path="${d}"/>`+
+      (o.fade?`<animate attributeName="opacity" values="1;1;0" keyTimes="0;.55;1" dur="${dur}s" begin="${b}" repeatCount="indefinite"/>`:'')+
+      (o.blink?`<animate attributeName="opacity" values="1;.15;1" dur="${o.blink}s" begin="${b}" repeatCount="indefinite"/>`:'')+'</circle>'; }
+  return s; }
+const fGlow=(x,y,r)=>figAnim?`<circle cx="${x}" cy="${y}" r="${r}" fill="#FFD21F" opacity=".5"><animate attributeName="opacity" values=".3;.8;.3" dur="1.6s" repeatCount="indefinite"/></circle>`:'';
+const fPulse=d=>figAnim?`<animate attributeName="opacity" values="1;.3;1" dur="${d||1.4}s" repeatCount="indefinite"/>`:'';
+const fRing=(x,y)=>figAnim?`<circle cx="${x}" cy="${y}" r="4" fill="none" stroke="#E8402F" stroke-width="2.5"><animate attributeName="r" values="4;16" dur="1.6s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0" dur="1.6s" repeatCount="indefinite"/></circle>`:'';
+const fSeq=(vals,keys,dur)=>`<animate attributeName="opacity" values="${vals}" keyTimes="${keys}" calcMode="discrete" dur="${dur}s" repeatCount="indefinite"/>`;
 const SYM={
   bat:r=>`<path class="fg-l" d="M0 0H26M34 0H60M26 -15V15"/><path d="M34 -8V8" stroke="#1B2335" stroke-width="5"/>`+fTx(16,-13,'+',r,'fg-t fg-red'),
   res:()=>`<path class="fg-l" d="M0 0H14M46 0H60"/><rect class="fg-b" x="14" y="-7" width="32" height="14"/>`,
@@ -1364,7 +1402,7 @@ function symSVG(k){ const tr=k==='npn'||k==='pnp'; return `<svg viewBox="${tr?'-
 const FIG={
   // ── 部品のイラスト ──
   pLED:()=>fSvg('0 0 300 170',
-    `<path d="M60 74V44A20 20 0 0 1 100 44V74Z" fill="#FFE066" stroke="#9C7F12" stroke-width="2"/><path d="M54 74H106V82H54Z" fill="#FFD21A" stroke="#9C7F12" stroke-width="2"/>`+
+    fGlow(80,52,34)+`<path d="M60 74V44A20 20 0 0 1 100 44V74Z" fill="#FFE066" stroke="#9C7F12" stroke-width="2"/><path d="M54 74H106V82H54Z" fill="#FFD21A" stroke="#9C7F12" stroke-width="2"/>`+
     `<path d="M70 82V156" stroke="#E8402F" stroke-width="4" stroke-linecap="round"/><path d="M90 82V132" stroke="#2F6FE0" stroke-width="4" stroke-linecap="round"/>`+
     fL(70,165,'＋','middle','fg-t fg-red')+fL(90,141,'−','middle','fg-t fg-blue')+
     fL(124,40,'光る部分（中に半導体）','start','fg-ts')+fL(124,74,'長い足 ＝ ＋（アノード）','start','fg-t fg-red')+fL(124,94,'短い足 ＝ −（カソード）','start','fg-t fg-blue')+
@@ -1377,7 +1415,7 @@ const FIG={
     C.forEach(([n,c],i)=>{ const x=17+i*27; p+=`<rect x="${x}" y="102" width="22" height="16" rx="3" fill="${c}" stroke="#9AA3B2"/>`+fL(x+11,130,String(i))+fL(x+11,146,n,'middle','fg-ts'); });
     return fSvg('0 0 300 158',p,'抵抗器のカラーコード'); },
   pVR:()=>fSvg('0 0 300 165',
-    `<rect x="40" y="18" width="80" height="80" rx="6" fill="#3D6FD6" stroke="#1F3F8F" stroke-width="2"/><circle cx="80" cy="58" r="27" fill="none" stroke="#fff" stroke-width="2"/><path d="M66 72L94 44" stroke="#fff" stroke-width="5" stroke-linecap="round"/>`+
+    `<rect x="40" y="18" width="80" height="80" rx="6" fill="#3D6FD6" stroke="#1F3F8F" stroke-width="2"/><circle cx="80" cy="58" r="27" fill="none" stroke="#fff" stroke-width="2"/><path d="M66 72L94 44" stroke="#fff" stroke-width="5" stroke-linecap="round">${figAnim?'<animateTransform attributeName="transform" type="rotate" values="-70 80 58;70 80 58;-70 80 58" dur="5s" repeatCount="indefinite"/>':''}</path>`+
     [55,80,105].map(x=>`<path d="M${x} 98V138" stroke="#8E95A3" stroke-width="4" stroke-linecap="round"/>`).join('')+
     fL(52,152,'はし','middle','fg-ts')+fL(80,152,'真ん中','middle','fg-ts')+fL(108,152,'はし','middle','fg-ts')+
     fL(140,34,'つまみを回すと……','start')+fL(140,56,'真ん中の足と、はしの足の','start','fg-ts')+fL(140,72,'あいだの抵抗が変わる','start','fg-ts')+
@@ -1393,13 +1431,17 @@ const FIG={
     `<path d="M58 88V146M82 88V146" stroke="#8E95A3" stroke-width="4" stroke-linecap="round"/>`+
     `<path class="fg-l" d="M140 18V130H286"/>`+fL(146,14,'抵抗','start','fg-ts')+fL(286,144,'明るさ →','end','fg-ts')+
     `<path d="M148 30Q170 110 280 122" fill="none" stroke="#E8402F" stroke-width="3"/>`+
-    fL(192,40,'暗い：抵抗が大きい','start','fg-ts')+fL(284,64,'明るい：抵抗が小さい','end','fg-ts')+fArw(262,72,270,110,'fg-l','fg-k',6),'CdSと明るさのグラフ'),
+    (figAnim?'<circle cx="70" cy="56" r="32" fill="#FFF27A" opacity="0"><animate attributeName="opacity" values="0;.6;0" dur="6s" repeatCount="indefinite"/></circle>'+
+      '<text x="112" y="22" font-size="18" text-anchor="middle" opacity="0">☀<animate attributeName="opacity" values="0;1;0" dur="6s" repeatCount="indefinite"/></text>'+
+      '<text x="112" y="22" font-size="16" text-anchor="middle">🌙<animate attributeName="opacity" values="1;0;1" dur="6s" repeatCount="indefinite"/></text>'+
+      '<circle r="6" fill="#E8402F" stroke="#fff" stroke-width="1.5"><animateMotion dur="6s" repeatCount="indefinite" path="M148 30Q170 110 280 122" keyPoints="0;1;0" keyTimes="0;.5;1" calcMode="linear"/></circle>':'')+fL(192,40,'暗い：抵抗が大きい','start','fg-ts')+fL(284,64,'明るい：抵抗が小さい','end','fg-ts')+fArw(262,72,270,110,'fg-l','fg-k',6),'CdSと明るさのグラフ'),
   pPIR:()=>fSvg('0 0 300 160',
     `<rect x="35" y="70" width="90" height="22" rx="3" fill="#2E7D4F" stroke="#1B5E3A" stroke-width="2"/><path d="M45 70A35 35 0 0 1 115 70Z" fill="#F2F3F5" stroke="#9AA0AA" stroke-width="2"/>`+
     [60,80,100].map(x=>`<path d="M${x} 92V138" stroke="#8E95A3" stroke-width="4" stroke-linecap="round"/>`).join('')+
     fL(60,151,'V+','middle','fg-ts')+fL(80,151,'Vo','middle','fg-ts')+fL(100,151,'V−','middle','fg-ts')+
     fL(145,36,'V+ … 電源の＋','start','fg-ts')+fL(145,54,'Vo … 出力','start','fg-ts')+fL(145,72,'V− … 電源の−','start','fg-ts')+
-    fL(145,104,'人の体から出る赤外線の','start','fg-ts')+fL(145,120,'変化を感じとって、','start','fg-ts')+fL(145,136,'Vo から電気を出す','start','fg-ts'),'人感センサーの足'),
+    fL(145,104,'人の体から出る赤外線の','start','fg-ts')+fL(145,120,'変化を感じとって、','start','fg-ts')+fL(145,136,'Vo から電気を出す','start','fg-ts')+
+    (figAnim?[0,1,2].map(i=>`<path d="M52 30Q80 16 108 30" fill="none" stroke="#E8402F" stroke-width="2.2" stroke-linecap="round" opacity="0"><animate attributeName="opacity" values="0;1;0" dur="2.4s" begin="-${i*.8}s" repeatCount="indefinite"/><animateTransform attributeName="transform" type="translate" values="0 -22;0 4" dur="2.4s" begin="-${i*.8}s" repeatCount="indefinite"/></path>`).join(''):''),'人感センサーの足'),
   pMel:()=>fSvg('0 0 300 160',
     `<path d="M40 82V48Q40 34 54 34H96Q110 34 110 48V82Z" fill="#1E1E1E"/>`+fL(75,58,'MELODY','middle','fg-ts fg-w')+
     [55,75,95].map(x=>`<path d="M${x} 82V130" stroke="#8E95A3" stroke-width="4" stroke-linecap="round"/>`).join('')+fL(75,146,'メロディIC','middle','fg-ts')+
@@ -1411,23 +1453,26 @@ const FIG={
     `<path d="M66 100V152" stroke="#E8402F" stroke-width="4" stroke-linecap="round"/><path d="M90 100V132" stroke="#2F6FE0" stroke-width="4" stroke-linecap="round"/>`+
     fL(125,32,'電解コンデンサ 47µF','start')+fL(125,50,'µF（マイクロファラド）＝ためられる量','start','fg-ts')+
     fL(125,82,'長い足 ＝ ＋','start','fg-t fg-red')+fL(125,100,'帯のある側・短い足 ＝ −','start','fg-t fg-blue')+
-    fL(125,132,'記号','start','fg-ts')+fP('cap',158,134),'コンデンサの足と記号'),
+    fL(125,132,'記号','start','fg-ts')+fP('cap',158,134)+
+    (figAnim?'<rect x="16" y="18" width="18" height="82" rx="4" fill="#fff" stroke="#1B3A80" stroke-width="1.5"/><rect x="18" y="98" width="14" height="0" rx="2" fill="#FFC93C"><animate attributeName="height" values="0;78;78;0;0" keyTimes="0;.4;.5;.9;1" dur="6s" repeatCount="indefinite"/><animate attributeName="y" values="98;20;20;98;98" keyTimes="0;.4;.5;.9;1" dur="6s" repeatCount="indefinite"/></rect>'+
+      '<g>'+fL(25,112,'ためる','middle','fg-ts fg-blue')+fSeq('1;0','0;.45',6)+'</g><g opacity="0">'+fL(25,112,'出す','middle','fg-ts fg-red')+fSeq('0;1;0','0;.45;.95',6)+'</g>':''),'コンデンサの足と記号'),
 
   // ── 回路図 ──
   loop1:()=>fSvg('-14 0 314 180', fP('bat',40,60,90)+fW('40,60 40,30 120,30')+fP('led',120,30)+fW('180,30 260,30 260,150 40,150 40,120')+
     fL(20,90,'電池','end')+fL(150,52,'LED')+fCur(200,163,100,163)+fL(150,174,'電流の向き（＋ → −）','middle','fg-ts fg-red'),'電池とLEDの回路図'),
   series:()=>fSvg('-14 0 314 180', fP('bat',40,60,90)+fW('40,60 40,30 80,30')+fP('led',80,30)+fW('140,30 160,30')+fP('led',160,30)+fW('220,30 260,30 260,150 40,150 40,120')+
-    fL(20,90,'電池','end')+fL(110,52,'LED①')+fL(190,52,'LED②')+fL(150,120,'道は1本だけ','middle','fg-ts')+fCur(200,163,100,163)+fL(150,174,'直列つなぎ','middle','fg-ts fg-red'),'直列の回路図'),
+    fL(20,90,'電池','end')+fL(110,52,'LED①')+fL(190,52,'LED②')+fL(150,120,'道は1本だけ','middle','fg-ts')+fCur(200,163,100,163)+fL(150,174,'直列つなぎ','middle','fg-ts fg-red')+fFlow('M40 60V30H260V150H40V120',{n:3,dur:16}),'直列の回路図'),
   split:()=>fSvg('0 0 300 148',
     fL(84,26,'電池の電圧','end')+`<rect x="92" y="14" width="180" height="24" rx="5" fill="#FFD21A"/>`+
     fL(84,70,'直列で2個','end')+`<rect x="92" y="58" width="89" height="24" rx="5" fill="#FFF1B8" stroke="#C98A00"/><rect x="183" y="58" width="89" height="24" rx="5" fill="#FFF1B8" stroke="#C98A00"/>`+
     fL(136,70,'LED①の分','middle','fg-ts')+fL(227,70,'LED②の分','middle','fg-ts')+
-    fL(84,114,'LED1個に必要','end')+`<rect x="92" y="102" width="122" height="24" rx="5" fill="#FFE9E6" stroke="#E8402F" stroke-width="2" stroke-dasharray="5 4"/>`+
+    fL(84,114,'LED1個に必要','end')+`<rect x="92" y="102" width="122" height="24" rx="5" fill="#FFE9E6" stroke="#E8402F" stroke-width="2" stroke-dasharray="5 4">${fPulse()}</rect>`+
     `<path d="M181 90V134" stroke="#E8402F" stroke-width="2"/>`+fL(198,139,'足りない！','middle','fg-ts fg-red')+fL(248,114,'→ 光らない','middle','fg-t fg-red'),'直列で電圧を分け合うようす'),
   par:n=>{ const xs=n===2?[140,230]:[110,165,220,275]; const L=xs[xs.length-1];
     let b=fP('bat',40,70,90)+fW(`40,70 40,30 ${L},30`)+fW(`40,130 40,165 ${L},165`)+fL(20,100,'電池','end');
     xs.forEach((x,i)=>{ b+=fW(`${x},30 ${x},65`)+fP('led',x,65,90)+fW(`${x},125 ${x},165`); if(i<xs.length-1) b+=fDot(x,30)+fDot(x,165); if(n===2) b+=fL(x,16,`道${'①②'[i]}`); });
     if(n===2) b+=fCur(70,20,108,20);
+    if(figAnim){ let g='',fl=''; xs.forEach(x=>{ g+=fGlow(x,95,24); fl+=fFlow(`M40 70V30H${x}V165H40V130`,{n:5,dur:+((x+215)/70).toFixed(1)}); }); b=g+b+fl; }
     return fSvg('-14 0 314 185',b+fL(165,178,'道が分かれている（並列つなぎ）','middle','fg-ts fg-red'),'並列の回路図'); },
   resfig:k=>fSvg('-14 0 314 215', fP('bat',40,80,90)+fW('40,80 40,30 230,30')+fW('40,140 40,185 230,185')+fL(20,110,'電池','end')+
     fW('130,30 130,40')+fP(k,130,40,90)+fW('130,100 130,110')+fP('led',130,110,90)+fW('130,170 130,185')+fDot(130,30)+fDot(130,185)+
@@ -1436,7 +1481,7 @@ const FIG={
     fL(130,203,k==='res'?'抵抗あり（少し暗め）':'つまみで明るさが変わる','middle','fg-ts')+fL(238,203,'抵抗なし','middle','fg-ts'),'抵抗器を入れた回路図'),
   dark:vr=>fSvg('-14 0 314 235', fP('bat',40,90,90)+fW('40,90 40,25 194,25')+fW('40,150 40,212 194,212')+fL(20,120,'電池','end')+
     fW('100,25 100,35')+fP(vr?'semi':'res',100,35,90)+fW('100,95 100,125')+fDot(100,115)+fP('cds',100,125,90)+fW('100,185 100,212')+fDot(100,25)+fDot(100,212)+
-    fW('100,115 160,115')+fP('npn',160,115)+fP('led',194,25,90)+fW('194,145 194,212')+
+    fW('100,115 160,115')+fRing(100,115)+fP('npn',160,115)+fP('led',194,25,90)+fW('194,145 194,212')+
     (vr?fL(84,58,'半固定','end','fg-ts')+fL(84,72,'100kΩ','end'):fL(84,65,'68kΩ','end'))+fL(80,155,'CdS','end')+
     fL(226,55,'LED','start')+fL(222,115,'C1815','start')+fL(150,104,'B','middle','fg-ts')+fL(201,95,'C','start','fg-ts')+fL(201,137,'E','start','fg-ts'),
     vr?'感度を調整できる暗くなるとつく回路の回路図':'暗くなるとLEDがつく回路の回路図'),
@@ -1477,10 +1522,11 @@ const FIG={
     `<path class="fg-l" d="M80 112H128V118H172V112H220M80 128H128V122H172V128H220"/>`+
     `<path d="M80 50H262" stroke="#5B6579" stroke-dasharray="4 3"/>`+fArw(256,52,256,120,'fg-l','fg-k',7)+fArw(256,120,256,52,'fg-l','fg-k',7)+
     fL(170,40,'水位の差 ＝ 電圧（V）','middle')+fCur(96,102,206,102)+fL(150,90,'水の流れ ＝ 電流（A）','middle','fg-t fg-red')+
-    fL(150,142,'細い管 ＝ 抵抗（Ω）','middle')+fL(50,145,'電池','middle','fg-ts'),'電気を水にたとえた図'),
+    fL(150,142,'細い管 ＝ 抵抗（Ω）','middle')+fL(50,145,'電池','middle','fg-ts')+fFlow('M58 120H250',{n:7,dur:3.2,cls:'fdot w',r:2.6}),'電気を水にたとえた図'),
   ohm:()=>fSvg('0 0 340 130',
-    `<path class="fg-b" d="M90 10L160 120H20Z"/><path class="fg-l" d="M53 68H127M90 68V120"/>`+
+    (figAnim?'<rect x="174" y="18" width="162" height="24" rx="6" fill="#FFE98A"><animate attributeName="y" values="18;44;70" keyTimes="0;.3333;.6667" calcMode="discrete" dur="6s" repeatCount="indefinite"/></rect>':'')+`<path class="fg-b" d="M90 10L160 120H20Z"/><path class="fg-l" d="M53 68H127M90 68V120"/>`+
     fL(90,44,'V','middle','fg-big')+fL(66,96,'I','middle','fg-big')+fL(114,96,'R','middle','fg-big')+
+    (figAnim?'<circle cx="90" cy="44" r="16" fill="#6B3FD6"><animate attributeName="cx" values="90;66;114" keyTimes="0;.3333;.6667" calcMode="discrete" dur="6s" repeatCount="indefinite"/><animate attributeName="cy" values="44;96;96" keyTimes="0;.3333;.6667" calcMode="discrete" dur="6s" repeatCount="indefinite"/></circle>':'')+
     fL(180,30,'電圧 V ＝ 電流 I × 抵抗 R','start')+fL(180,56,'電流 I ＝ 電圧 V ÷ 抵抗 R','start')+fL(180,82,'抵抗 R ＝ 電圧 V ÷ 電流 I','start')+
     fL(180,108,'求めたい文字を指でかくすと式になる','start','fg-ts'),'オームの法則'),
   mat:()=>fSvg('0 0 300 105',
@@ -1488,15 +1534,17 @@ const FIG={
     `<rect x="20" y="28" width="84" height="30" rx="6" fill="#F5C04A"/><rect x="108" y="28" width="84" height="30" rx="6" fill="#B7D3FF"/><rect x="196" y="28" width="84" height="30" rx="6" fill="#D5DAE3"/>`+
     fL(62,43,'導体')+fL(150,43,'半導体')+fL(238,43,'絶縁体')+
     fL(62,74,'銅・アルミ','middle','fg-ts')+fL(150,74,'シリコンなど','middle','fg-ts')+fL(238,74,'ゴム・ガラス','middle','fg-ts')+
-    fL(150,94,'条件で性質が変わる','middle','fg-ts fg-blue'),'導体・半導体・絶縁体'),
+    fL(150,94,'条件で性質が変わる','middle','fg-ts fg-blue')+fFlow('M24 53H100',{n:5,dur:1.4,r:2.4})+fFlow('M112 53H188',{n:3,dur:3,r:2.4,blink:1.1}),'導体・半導体・絶縁体'),
   diode:()=>fSvg('0 0 300 100',
-    fP('diode',30,30)+fArw(105,30,150,30,'fg-cur','fg-curh',8)+fL(160,30,'この向きは流れる','start','fg-t fg-green')+
-    fP('diode',30,75)+fArw(150,75,105,75,'fg-l','fg-k',8)+fL(160,75,'逆向きは流れない','start','fg-t fg-red')+
+    fP('diode',30,30)+fFlow('M2 30H96',{n:4,dur:2})+fArw(105,30,150,30,'fg-cur','fg-curh',8)+fL(160,30,'この向きは流れる','start','fg-t fg-green')+
+    fP('diode',30,75)+fFlow('M100 75H72',{n:3,dur:1.6,fade:true,cls:'fdot r'})+fArw(150,75,105,75,'fg-l','fg-k',8)+fL(160,75,'逆向きは流れない','start','fg-t fg-red')+
     `<path d="M120 66L134 84M134 66L120 84" stroke="#E8402F" stroke-width="3"/>`+fL(30,12,'＋','middle','fg-ts')+fL(90,12,'−','middle','fg-ts'),'ダイオードは一方通行'),
   trIdea:()=>fSvg('0 0 300 190',
     `<g transform="translate(110 95) scale(1.5)">${SYM.npn()}</g>`+fW('60,95 110,95')+fW('161,50 161,12')+fW('161,140 161,180')+
-    fArw(64,84,102,84,'fg-cur','fg-curh',7)+fL(64,72,'小さな電流','start','fg-ts fg-red')+
-    `<path d="M190 22V164" stroke="#E8402F" stroke-width="6" stroke-linecap="round"/>`+fHead(190,150,190,172,12,'fg-curh')+
+    '<g>'+fArw(64,84,102,84,'fg-cur','fg-curh',7)+fL(64,72,'小さな電流','start','fg-ts fg-red')+
+    `<path d="M190 22V164" stroke="#E8402F" stroke-width="6" stroke-linecap="round"/>`+fHead(190,150,190,172,12,'fg-curh')+(figAnim?'<animate attributeName="opacity" values="1;.15" keyTimes="0;.5" calcMode="discrete" dur="5s" repeatCount="indefinite"/>':'')+'</g>'+
+    (figAnim?'<g>'+fFlow('M60 95H130',{n:3,dur:1.4,r:2.6,cls:'fdot s'})+fFlow('M161 12V180',{n:7,dur:1.6,r:3.6})+fL(252,34,'Bに流す → ON','middle','fg-ts fg-green')+fSeq('1;0','0;.5',5)+'</g>'+
+      '<g opacity="0">'+fL(252,34,'Bを止める → OFF','middle','fg-ts fg-red')+fSeq('0;1','0;.5',5)+'</g>':'')+
     fL(200,86,'大きな電流','start','fg-t fg-red')+fL(200,102,'（C → E）','start','fg-ts fg-red')+
     fL(52,95,'B','end')+fL(168,22,'C','start')+fL(168,176,'E','start')+fL(110,140,'ベースの小さな電流で','middle','fg-ts')+fL(110,154,'大きな電流をON/OFF','middle','fg-ts'),'トランジスタのはたらき'),
   bb:()=>{ const X=c=>40+(c-1)*26, rows=[['X',22],['A',48],['B',64],['C',80],['D',96],['E',112],['F',140],['G',156],['H',172],['I',188],['J',204],['Y',228]];
@@ -1506,8 +1554,30 @@ const FIG={
     p+=`<rect x="${X(7)-9}" y="40" width="18" height="80" rx="8" fill="#FFE7C2" stroke="#F28A1E" stroke-width="1.5"/>`;
     rows.forEach(([r,y])=>{ p+=fL(16,y,r,'middle',r==='X'?'fg-t fg-red':r==='Y'?'fg-t fg-blue':'fg-t'); for(let c=1;c<=10;c++) p+=`<rect x="${X(c)-3.5}" y="${y-3.5}" width="7" height="7" fill="#fff" stroke="#3A4256" stroke-width="1.1"/>`; });
     [3,7].forEach(c=>p+=fL(X(c),252,String(c),'middle','fg-ts'));
+    p+=fFlow('M34 22H280',{n:6,dur:4,cls:'fdot r',r:2.6})+fFlow('M280 228H34',{n:6,dur:4,cls:'fdot b',r:2.6})+
+      fFlow(`M${X(3)} 44V116`,{n:3,dur:2,r:2.6})+fFlow(`M${X(3)} 136V208`,{n:3,dur:2,cls:'fdot g',r:2.6})+fFlow(`M${X(7)} 44V116`,{n:3,dur:2,r:2.6});
     return fSvg('0 0 310 262',p,'ブレッドボードの中のつながり'); }
 };
+// ③「電流・電圧・抵抗」：つながっている／切れている／ショート を切りかえる図
+FIG.loopAnim=m=>{ const ok=m==='ok', cut=m==='cut', sh=m==='short';
+  let b=(ok?fGlow(150,30,24):'')+(sh?`<circle cx="40" cy="90" r="30" fill="#FF6A3D" opacity=".35">${fPulse(.8)}</circle>`:'');
+  b+=fP('bat',40,60,90)+fW('40,60 40,30 120,30')+fP('led',120,30);
+  b+= cut ? fW('180,30 260,30 260,76')+fW('260,104 260,150 40,150 40,120')+'<circle cx="260" cy="76" r="3" class="fg-k"/><circle cx="260" cy="104" r="3" class="fg-k"/>'+fL(278,90,'✕','middle','fg-t fg-red')
+          : fW('180,30 260,30 260,150 40,150 40,120');
+  if(sh) b+='<path d="M80 30V150" stroke="#E8402F" stroke-width="3.5"/>'+fDot(80,30)+fDot(80,150)+fL(88,90,'近道','start','fg-ts fg-red');
+  if(ok) b+=fFlow('M40 60V30H260V150H40V120',{n:8,dur:5});
+  if(sh) b+=fFlow('M40 60V30H80V150H40V120',{n:10,dur:1,cls:'fdot r'});
+  b+=fL(20,90,'電池','end')+fL(150,52,'LED')+(sh?fL(20,110,'あつい！','end','fg-ts fg-red'):'');
+  return fSvg('-40 0 340 165',b,'電流の流れ方'); };
+const LOOP_MSG={ok:'ひとまわりの道がつながっている → 電流が流れてLEDが光る',cut:'1か所でも切れている → 電流は流れず、LEDは光らない',short:'LEDを通らない近道（ショート）→ 大きな電流が流れて電池が熱くなる！ LEDには流れない'};
+function loopLabHTML(){ return `<div class="looplab"><div class="lbtns">${[['ok','🔁 つながっている'],['cut','✂️ 切れている'],['short','⚠️ ショート']].map(([k,t])=>`<button type="button" class="lbtn" data-lp="${k}" aria-pressed="${k==='ok'}">${t}</button>`).join('')}</div><div id="loopFig">${FIG.loopAnim('ok')}</div><p class="lmsg" id="loopMsg">${LOOP_MSG.ok}</p></div>`; }
+function bindLoop(){ const bs=document.querySelectorAll('[data-lp]'); bs.forEach(b=>b.onclick=()=>{ const k=b.dataset.lp;
+  bs.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+  $('#loopFig').innerHTML=withAnim(()=>FIG.loopAnim(k)); const m=$('#loopMsg'); m.textContent=LOOP_MSG[k]; m.classList.toggle('bad',k!=='ok'); }); }
+// ③「オームの法則」：電流が大きいほど、つぶが多く速く流れる
+function ohmFlowSVG(I){ const mA=I*1000, k=Math.max(0,Math.min(1,(Math.log10(mA)+1)/4)), dur=+(8-6.6*k).toFixed(2), n=3+Math.round(9*k);
+  return fSvg('-30 0 330 118', fP('bat',30,40,90)+fW('30,40 30,15 120,15')+fP('res',120,15)+fW('180,15 270,15 270,100 30,100')+
+    fFlow('M30 40V15H270V100H30',{n,dur})+fL(12,70,'V','end')+fL(150,36,'R')+fL(150,62,'電流 '+fmtI(I),'middle','fg-t fg-red')+fL(150,82,'つぶが多くて速いほど、電流が大きい','middle','fg-ts'),'電流の大きさ'); }
 FIG.par2=()=>FIG.par(2); FIG.par4=()=>FIG.par(4); FIG.res=()=>FIG.resfig('res'); FIG.vr=()=>FIG.resfig('semi'); FIG.darkR=()=>FIG.dark(false); FIG.darkVR=()=>FIG.dark(true);
 
 // ブレッドボードの絵を、ページ内のidがぶつからないように取りこむ
@@ -1580,6 +1650,19 @@ const EX={
       'つまみで抵抗を大きくすると、電気が出ていくのに時間がかかり、<b>長く光る</b>ようになります。これが「②回路をえらぶ」の<b>動き方（オフディレイ・オンディレイ）</b>です。'],
     more:['quiz','確認テストにちょうせん']}
 };
+// ===== ステップ1：導体・半導体・不導体 =====
+function semiHTML(){
+  const bar=(fill,flow,cls)=>`<svg viewBox="0 0 120 50" aria-hidden="true"><rect x="10" y="15" width="100" height="20" rx="6" fill="${fill}"/>${flow?`<line x1="14" y1="25" x2="106" y2="25" stroke="#FFE14D" stroke-width="5" stroke-linecap="round" stroke-dasharray="6 10" class="flow ${cls||''}"/>`:`<text x="60" y="30" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">×</text>`}</svg>`;
+  return `<div class="trlab" id="semiLab">
+  <h4>⚡ 電気を通すもの・通さないもの</h4>
+  <div class="semi3">
+    <div class="sc c1"><b class="k">導体</b>${bar('#C08A2A',true)}<div class="d">電気を<u>よく通す</u>もの</div><div class="e">例：金属（銅・アルミ・鉄）<br>ジャンパーワイヤの中の線</div></div>
+    <div class="sc c2"><b class="k">半導体</b>${bar('#5A7FA6',true,'slow')}<div class="d"><u>条件によって</u>電気を通すもの</div><div class="e">例：ケイ素（シリコン）<br>LED・トランジスタ・CdS</div></div>
+    <div class="sc c3"><b class="k">不導体（絶縁体）</b>${bar('#6E747C',false)}<div class="d">電気を<u>通さない</u>もの</div><div class="e">例：ゴム・プラスチック・ガラス<br>ワイヤの外側のカバー</div></div>
+  </div>
+  <p class="semiNote">💡 LEDも<b>半導体</b>でできています。LEDの「条件」は<b>電流の向き</b>。＋（長い足）から−（短い足）の向きなら電気を通して光り、逆向きだと通しません。</p>
+</div>`;
+}
 function renderExplain(s){
   const e=EX[s.n]; const box=$('#bExplain'); if(!e){ box.hidden=true; return; }
   box.hidden=false;
@@ -1587,7 +1670,8 @@ function renderExplain(s){
   $('#exFigs').innerHTML=e.figs.map(([k,cap])=>`<figure class="exfig">${FIG[k]()}<figcaption>${cap}</figcaption></figure>`).join('');
   $('#exPts').innerHTML=e.pts.map(p=>`<li>${p}</li>`).join('');
   // ステップ7だけ：じっけん室（条件を変えて、電気の流れをアニメーションで見る）
-  if(String(s.n)==='7'){ if(!document.getElementById('trLab')){ $('#exLab').innerHTML=trLabHTML(); tlInit(); } }
+  if(String(s.n)==='1'){ if(!document.getElementById('semiLab')) $('#exLab').innerHTML=semiHTML(); }
+  else if(String(s.n)==='7'){ if(!document.getElementById('trLab')){ $('#exLab').innerHTML=trLabHTML(); tlInit(); } }
   else if(String(s.n)==='10'){ if(!document.getElementById('dlLab')){ $('#exLab').innerHTML=dlHTML(); dlInit(); } }
   else $('#exLab').innerHTML='';
   const m=$('#exMore'); const q=e.more[0]==='quiz';
@@ -1955,6 +2039,8 @@ const LEARN=[
     </div>
     <h3>電流が流れる条件</h3>
     <ul class="rules"><li>電流は電池の<b>＋極から出て、−極にもどります</b>。</li><li>途中が1か所でも切れていると流れません。このひとまわりの道を<b>回路</b>といいます。</li><li>＋と−を部品を通さずに直接つなぐと大きな電流が流れ（<b>ショート</b>）、電池や部品が熱くなって危険です。</li></ul>
+    <p style="margin-bottom:0"><b>▼ ボタンを押して、電流の流れ方をくらべよう</b></p>
+    ${loopLabHTML()}
     <button class="lk t" data-go="basics:1">①きほんを学ぶ ステップ1で、ひとまわりの道を作る →</button>`},
   {id:'ohm', t:'オームの法則', ic:'🧮', body:()=>`
     <p class="lead">電圧・電流・抵抗のあいだには、決まった関係があります。これを<b>オームの法則</b>といいます。</p>
@@ -1963,7 +2049,7 @@ const LEARN=[
     <div class="calc">
       <label>電圧 V<input type="range" id="cV" min="1.5" max="9" step="0.5" value="3"><output id="cVo"></output></label>
       <label>抵抗 R<input type="range" id="cR" min="0" max="10" step="1" value="4"><output id="cRo"></output></label>
-      <p class="cres" id="cRes"></p><div class="cbar"><div id="cBar"></div></div>
+      <p class="cres" id="cRes"></p><div class="cbar"><div id="cBar"></div></div><div class="cflow" id="cFlow"></div>
     </div>
     <p>例：3Vの電池に150Ωの抵抗をつなぐと、3 ÷ 150 ＝ 0.02A ＝ <b>20mA</b> の電流が流れます。</p>
     <p class="tip">LEDと抵抗をつなぐときは、LED自体にもおよそ2Vかかります。そのため流れる電流は「（電池の電圧 − 約2V）÷ 抵抗」でおおよそ見積もれます。</p>
@@ -2053,16 +2139,18 @@ function bindOhm(){
   const up=()=>{ const V=+v.value, R=OHM_R[+r.value], I=V/R;
     $('#cVo').textContent=V.toFixed(1)+'V'; $('#cRo').textContent= R>=1000 ? (R/1000)+'kΩ' : R+'Ω';
     $('#cRes').innerHTML=`電流 I ＝ ${V.toFixed(1)} ÷ ${R} ＝ <b>${fmtI(I)}</b>`;
-    $('#cBar').style.width=Math.min(100,I*1000/300*100).toFixed(1)+'%'; };
+    $('#cBar').style.width=Math.min(100,I*1000/300*100).toFixed(1)+'%';
+    const fl=$('#cFlow'); if(fl) fl.innerHTML=withAnim(()=>ohmFlowSVG(I)); };
   v.oninput=r.oninput=up; up();
 }
 function renderLearn(){
   let i=LEARN.findIndex(c=>c.id===learnCh); if(i<0){ i=0; learnCh=LEARN[0].id; }
   $('#lChips').innerHTML=LEARN.map((c,k)=>`<button class="lchip" type="button" data-ch="${c.id}" aria-pressed="${c.id===learnCh}">${k+1}. ${c.t}</button>`).join('');
-  $('#lBody').innerHTML=`<p class="lno">第${i+1}章 / 全${LEARN.length}章</p><h2 class="r">${LEARN[i].ic} ${LEARN[i].t}</h2>`+LEARN[i].body();
+  $('#lBody').innerHTML=`<p class="lno">第${i+1}章 / 全${LEARN.length}章</p><h2 class="r">${LEARN[i].ic} ${LEARN[i].t}</h2>`+withAnim(LEARN[i].body);
   $('#lPrev').disabled=i===0;
   $('#lNext').textContent= i===LEARN.length-1 ? '✏️ 確認テストへ ▶' : '次の章 ▶';
   if(learnCh==='ohm') bindOhm();
+  if(learnCh==='current') bindLoop();
 }
 
 // ===== ④確認テスト =====
