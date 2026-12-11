@@ -400,6 +400,32 @@ h2 small{font-size:.82rem; font-weight:500; color:var(--soft)}
 .adjvr input{flex:1; height:30px; accent-color:var(--blue)}
 .adjread{margin:0; font-size:.98rem}
 .ohm{font-family:Arial,"Segoe UI",sans-serif}
+/* ステップ10：ダーリントン */
+.dlk{font-weight:800; font-size:.9rem; min-width:6.5em}
+.dlchain{display:grid; gap:4px; margin-top:12px}
+.dls{display:grid; grid-template-columns:minmax(10em,14em) 1fr 5em; gap:10px; align-items:center; background:#fff; border:1.5px solid var(--line); border-radius:10px; padding:8px 10px}
+.dlh{display:flex; flex-direction:column; line-height:1.3}
+.dlh span{font-size:.78rem; color:var(--soft)}
+.dlbar{position:relative; height:14px; background:#EEF1F6; border-radius:7px}
+.dlbar i{position:absolute; left:0; top:0; bottom:0; border-radius:7px; background:linear-gradient(90deg,#2F9BD8,#FF8F1F); transition:width .5s}
+.dlbar em{position:absolute; top:-4px; bottom:-4px; width:3px; margin-left:-1.5px; background:#C0262C; border-radius:2px}
+.dlv{font-family:"M PLUS Rounded 1c",sans-serif; font-weight:800; text-align:right}
+.dla{height:26px; margin-left:3em; width:5.5em; display:flex; align-items:center; justify-content:center; font:800 .85rem "M PLUS Rounded 1c",sans-serif; color:#0A6B7A;
+  background:repeating-linear-gradient(180deg,#9AD3C6 0 4px,transparent 4px 9px); background-size:6px 18px; background-repeat:repeat-y; background-position:center 0; animation:dlflow var(--sp,1s) linear infinite}
+@keyframes dlflow{to{background-position:center 18px}}
+@media (prefers-reduced-motion: reduce){ .dla{animation:none} }
+.dlic{display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; margin-top:6px; padding:10px 12px; border-radius:10px; background:#FDECEC; color:#C0262C}
+.dlic.ok{background:#E3F6F1; color:#0A6B7A}
+.dlspk{font-size:1.5rem}
+.dlic.ok .dlspk{animation:dlbeat .5s ease-in-out infinite alternate}
+@keyframes dlbeat{to{transform:scale(1.15)}}
+.dlneed{flex-basis:100%; font-size:.78rem; color:var(--soft)}
+.dlmark{display:inline-block; width:3px; height:12px; background:#C0262C; border-radius:2px; margin-right:6px; vertical-align:-2px}
+@media (max-width:560px){ .dls{grid-template-columns:1fr 4.5em} .dlbar{grid-column:1 / -1; grid-row:2} }
+.sensbar{display:flex; align-items:center; gap:8px}
+.sbw{position:relative; flex:1; padding-top:20px}
+.sbw input{width:100%; height:30px; accent-color:var(--blue); margin:0}
+.thr{position:absolute; top:0; transform:translateX(-50%); white-space:nowrap; font-size:.78rem; font-weight:800; color:#C05A00; transition:left .15s}
 #cautionList li{cursor:pointer; border-radius:6px; transition:background .1s}
 #cautionList li:hover{background:#FFEFD8}
 #cautionList li.sel{background:#FFE4BF}
@@ -773,7 +799,7 @@ const BASICS=(function(){
     learn:'トランジスタは「小さな電気で大きな電気を切りかえるスイッチ」。CdSが暗さを感じ、トランジスタがLEDをONにします。',
     parts:[W('X9','A9'), R('68k','X8','C8'), W('E8','F8'), L('E9','F9'),
            TR('1815',['H8','H9','H10']), {t:'cds',a:'J8',b:'Y8'}, W('J10','Y10')]});
-  add({n:8,title:'暗くなったらLEDをつけよう②（感度調整）',goal:'固定抵抗を半固定ボリュームに変えて、反応する暗さを調整できるようにする。',out:'led',sensors:{light:'dark'},
+  add({n:8,title:'暗くなったらLEDをつけよう②（感度調整）',goal:'固定抵抗を半固定ボリュームに変えて、反応する暗さを調整できるようにする。',out:'led',sensors:{light:'dark'},sensTry:true,
     learn:'半固定ボリュームにすると、「どれくらい暗くなったらつくか」をつまみで調整できます。',
     parts:[W('X9','A9'), VR('100k','D7','B8','D9'), W('E8','F8'), L('E9','F9'),
            TR('1815',['H8','H9','H10']), {t:'cds',a:'J8',b:'Y8'}, W('J10','Y10')]});
@@ -920,10 +946,10 @@ function partSVG(p,i){
       const x1=Math.min(...xs)-13, x2=Math.max(...xs)+13, y1=Math.min(...ys)-12, y2=Math.max(...ys)+12; const cx=(x1+x2)/2, cy=(y1+y2)/2;
       const ny = p.notch==='down'? y2-9 : y1;
       s=`<rect x="${x1}" y="${y1}" width="${x2-x1}" height="${y2-y1}" rx="3" class="vrb"/><rect x="${cx-14}" y="${ny}" width="28" height="9" class="notch"/>`+
-        `<circle cx="${cx}" cy="${cy}" r="${Math.min(x2-x1,y2-y1)/2-8}" class="vrk"/>${(()=>{ if(!(adjActive()&&current.base.vrTry)) return `<line x1="${cx-12}" y1="${cy+12}" x2="${cx+12}" y2="${cy-12}" class="vra"/><path d="M${cx+12} ${cy-12} l-8 1 m8 -1 l-1 8" class="vra"/>`;
+        `<circle cx="${cx}" cy="${cy}" r="${Math.min(x2-x1,y2-y1)/2-8}" class="vrk"/>${(()=>{ if(!vrTryOn()) return `<line x1="${cx-12}" y1="${cy+12}" x2="${cx+12}" y2="${cy-12}" class="vra"/><path d="M${cx+12} ${cy-12} l-8 1 m8 -1 l-1 8" class="vra"/>`;
           const rk=Math.min(x2-x1,y2-y1)/2-8, th=(135+270*st.vrPos)*Math.PI/180, c=Math.cos(th), sn=Math.sin(th);   // つまみの向き（左下＝0Ω → 右下＝100kΩ）
           return `<line x1="${cx+c*(rk-15)}" y1="${cy+sn*(rk-15)}" x2="${cx+c*(rk-1)}" y2="${cy+sn*(rk-1)}" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="${cx+c*(rk-8)}" cy="${cy+sn*(rk-8)}" r="2" fill="#E3262C"/>`; })()}`+
-        `<rect x="${cx-22}" y="${cy-7}" width="44" height="14" rx="2" class="vrl"/><text x="${cx}" y="${cy+4}" class="vrt">${(adjActive()&&current.base.vrTry)?fmtOhm(adjR()).replace('（抵抗なし）',''):(p.v==='1M'?'1MΩ':'100kΩ')}</text>`+
+        `<rect x="${cx-22}" y="${cy-7}" width="44" height="14" rx="2" class="vrl"/><text x="${cx}" y="${cy+4}" class="vrt">${vrTryOn()?fmtOhm(adjR()).replace('（抵抗なし）',''):(p.v==='1M'?'1MΩ':'100kΩ')}</text>`+
         pts.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3" class="vrp"/>`).join(''); break; }
     case 'sw':{
       const pts=p.pins.map(P); const xs=pts.map(q=>q[0]), ys=pts.map(q=>q[1]);
@@ -1177,7 +1203,7 @@ function afterDraw(){
 addEventListener('resize',()=>{ if(current) afterDraw(); });
 
 // ---- ためしてみる ----
-const st={dark:false,person:false,soundT:0,irT:0,reset:false,level:0,muted:false,resKey:'1k',vrPos:.5,adjLeds:new Set()};
+const st={dark:false,person:false,soundT:0,irT:0,reset:false,level:0,muted:false,resKey:'1k',vrPos:.5,sensDark:0,adjLeds:new Set()};
 const IC={
   sun:'<svg viewBox="0 0 24 24" class="ic"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></g></svg>',
   person:'<svg viewBox="0 0 24 24" class="ic"><circle cx="12" cy="6" r="3.4" fill="currentColor"/><path d="M6 22v-6a6 6 0 0 1 12 0v6z" fill="currentColor"/></svg>',
@@ -1192,6 +1218,7 @@ function buildTry(){
     $('#tryBtns').innerHTML='<p class="alwaysmsg">電源を入れても、LEDは光りません。<br>1本道（直列）に2個つなぐと、1個あたりの電圧が足りなくなるからです。<br>➡ 次のステップの「並列」で、2個とも光らせよう。</p>';
     $('#muteRow').hidden=true; $('#tryHint').textContent='このつなぎ方だと……？'; st.always=false; return;
   }
+  if(current.base.sensTry){ buildSensTry(); return; }
   if(current.base.resTry||current.base.vrTry){ buildAdjTry(); return; }
   if(current.base.always && !s.light && !s.person && !s.sound && !s.ir){
     $('#tryBtns').innerHTML='<p class=\"alwaysmsg\">電源が入っていれば'+(current.out==='led'?'LEDが光ります':'メロディが鳴ります')+'。右下のリセットは使いません。</p>';
@@ -1240,6 +1267,12 @@ function tick(now){
     else if(c){ const tau=(current.base.delay==='on'||current.base.slowRise)?2.6:.12; st.level+= (1-st.level)*(1-Math.exp(-dt/tau)); }
     else { st.level*= Math.exp(-dt/((current.base.delay==='on'||current.base.slowRise)?3.6:3.2)); }
     const out=Math.max(0,Math.min(1,(st.level-.25)/.6));
+    if(current.base.sensTry){ const c=sensCalc(), o=c.b;   // ステップ8
+      document.querySelectorAll('#board .glow').forEach(g=>g.setAttribute('opacity',o.toFixed(3)));
+      document.querySelectorAll('#board .ledb').forEach(g=>g.style.fill= o>.03?`rgb(255,${Math.round(225+30*o)},${Math.round(80+160*o)})`:'');
+      const nt=$('#night'); if(nt) nt.setAttribute('opacity',(.45*st.sensDark).toFixed(3));
+      $('#meter').style.width=(o*100).toFixed(1)+'%'; $('#meterLab').textContent= o>.03?`LEDの明るさ ${Math.round(o*100)}%`:'LEDは消えています';
+      requestAnimationFrame(tick); return; }
     const ab=adjActive()?adjB(adjR()):null;   // ステップ5・6：抵抗を通るLEDだけ明るさを変える
     document.querySelectorAll('#board g[data-i]').forEach(g=>{ const gl=g.querySelector('.glow'), lb=g.querySelector('.ledb'); if(!gl&&!lb) return;
       const o = ab!=null && st.adjLeds.has(+g.dataset.i) ? out*ab : out;
@@ -1509,6 +1542,7 @@ const EX={
   10:{h:'メロディICとスピーカー', figs:[['pMel','メロディICとスピーカー'],['mel','回路図：メロディを鳴らす']],
     pts:['メロディICは、電気を流すと<b>曲の電気信号をつくる</b>部品（IC＝集積回路）です。その信号をスピーカーが<b>音</b>に変えます。',
       '2つのトランジスタは、<b>メロディICに電気を流すかどうかを切りかえるスイッチ</b>です。ここでは 200kΩ でいつもONにしているので、電源を入れるとすぐ鳴ります。',
+      '<b>なぜ2つ？</b>　1個目のEが2個目のBにつながっていて、1個目で約200倍にした電流を、2個目がさらに約200倍にします（<b>ダーリントン接続</b>）。入口の電流がとても小さくても、メロディICを鳴らせる大きな電流になります。下のじっけんでくらべてみよう。',
       'ステップ11では、このスイッチを<b>コンデンサの回路</b>で動かして、「じわっと」鳴らしたり止めたりします。'],
     more:['symbols','電子用図記号']},
   '11-1':{h:'コンデンサとオンディレイ', figs:[['pCap','電解コンデンサの足と記号'],['dOn','オンディレイ：ゆっくり鳴りはじめ、ゆっくり止まる']],
@@ -1529,7 +1563,9 @@ function renderExplain(s){
   $('#exFigs').innerHTML=e.figs.map(([k,cap])=>`<figure class="exfig">${FIG[k]()}<figcaption>${cap}</figcaption></figure>`).join('');
   $('#exPts').innerHTML=e.pts.map(p=>`<li>${p}</li>`).join('');
   // ステップ7だけ：じっけん室（条件を変えて、電気の流れをアニメーションで見る）
-  if(String(s.n)==='7'){ if(!document.getElementById('trLab')){ $('#exLab').innerHTML=trLabHTML(); tlInit(); } } else $('#exLab').innerHTML='';
+  if(String(s.n)==='7'){ if(!document.getElementById('trLab')){ $('#exLab').innerHTML=trLabHTML(); tlInit(); } }
+  else if(String(s.n)==='10'){ if(!document.getElementById('dlLab')){ $('#exLab').innerHTML=dlHTML(); dlInit(); } }
+  else $('#exLab').innerHTML='';
   const m=$('#exMore'); const q=e.more[0]==='quiz';
   m.dataset.go = q ? 'quiz' : 'learn:'+e.more[0];
   m.className = q ? 'lk q' : 'lk';
@@ -1776,6 +1812,77 @@ function adjRead(){
   el.innerHTML = current.base.resTry
     ? `<b>${ohmH(RES[st.resKey].lab)}</b>（${RES[st.resKey].t}）→ LEDに流れる電流 約<b>${fmtI(I)}</b>`
     : `いまの抵抗 約<b>${ohmH(fmtOhm(R))}</b> → LEDに流れる電流 約<b>${fmtI(I)}</b>`;
+}
+
+// ===== ステップ8：ためしてみるで感度（つまみ）と明るさを変える =====
+// ステップ7と同じ計算（電池3V・トランジスタは約0.65Vで流れはじめ、増幅率約200倍）。68kΩのかわりに、つまみの抵抗（0〜100kΩ）を使う。
+const vrTryOn=()=>view==='try' && current && (current.base.vrTry||current.base.sensTry);
+const sensRk=d=>Math.pow(10, Math.log10(2000)+(6-Math.log10(2000))*d);           // CdS：明るい約2kΩ 〜 暗い約1MΩ
+const sensRd=Rk=>Math.max(0,Math.min(1,(Math.log10(Rk)-Math.log10(2000))/(6-Math.log10(2000))));
+function sensCalc(){
+  const R1=Math.max(470,1e5*st.vrPos), Rk=sensRk(st.sensDark);
+  const Ib=Math.max(0,(3-.65)/R1-.65/Rk), Ic=Math.min(200*Ib,.01);
+  const RkTh=.65*R1/2.35;                                                         // CdSがこれより大きく（暗く）なるとBに電流が流れる
+  return {R1,Rk,Ib,Ic,b:Math.min(1,Ic/.0069),RkTh,dTh:sensRd(RkTh)};
+}
+function buildSensTry(){
+  $('#tryBtns').innerHTML=`<div class="trow"><p class="tl">${IC.sun}まわりの明るさ</p>
+      <div class="sensbar"><span>☀️</span><div class="sbw"><span class="thr" id="sThr">▼ここから点灯</span><input type="range" id="sDark" min="0" max="100" value="${Math.round(st.sensDark*100)}" aria-label="まわりの暗さ（右へ動かすほど暗い）"></div><span>🌙</span></div></div>
+    <div class="trow"><p class="tl">つまみ（感度）を回す</p><div class="adjvr"><span>0Ω</span><input type="range" id="sVr" min="0" max="100" value="${Math.round(st.vrPos*100)}" aria-label="半固定ボリュームのつまみ"><span>100kΩ</span></div></div>
+    <p class="adjread" id="sRead"></p>
+    <p class="alwaysmsg">つまみの抵抗を<b>大きく</b>すると、もっと暗くならないとつかない（感度が低い）。<b>小さく</b>すると、少し暗くなっただけでつく（感度が高い）。</p>`;
+  $('#sDark').oninput=e=>{ st.sensDark=e.target.value/100; sensRead(); };
+  $('#sVr').oninput=e=>{ st.vrPos=e.target.value/100; sensRead(); drawView(); };
+  $('#muteRow').hidden=true; st.always=true;
+  $('#tryHint').textContent='つまみを回すと、「どれくらい暗くなったらLEDがつくか」が変わります。明るさを動かしてためそう。';
+  sensRead();
+}
+function sensRead(){
+  const c=sensCalc(), el=$('#sRead'), th=$('#sThr'); if(!el) return;
+  if(th){ th.style.left=Math.min(86,Math.max(14,c.dTh*100))+'%'; th.textContent = c.RkTh<2000 ? '▼明るくてもつく' : '▼ここから点灯'; }
+  el.innerHTML = `つまみ 約<b>${ohmH(fmtOhm(c.R1<500?0:c.R1))}</b>　→　CdSが約<b>${ohmH(fmtOhm(Math.max(c.RkTh,1)))}</b>より大きくなる暗さでLEDがつく<br>`+
+    `いま：CdS 約${ohmH(fmtOhm(c.Rk))}／Bの電流 約${Math.round(c.Ib*1e6)}µA／LEDの電流 約${fmtI(c.Ic)}`;
+}
+
+// ===== ステップ10：なぜトランジスタが2つ？（ダーリントン接続） =====
+// 電池3V。Bの電流 ＝（3V − 0.65V×段数）÷ 入口の抵抗。1段で約200倍。メロディICとスピーカーをしっかり鳴らすには、およそ10mAとして考える。
+const DL={n:2,rb:200000};
+function dlHTML(){
+  return `<div class="trlab" id="dlLab">
+  <h4>🔬 じっけん：なぜトランジスタが2つあるの？</h4>
+  <p class="tlsub">トランジスタは「小さな電流を約200倍にする」部品。1個と2個で、メロディICにとどく電流をくらべてみよう。</p>
+  <div class="tlrow" role="group" aria-label="トランジスタの数"><span class="dlk">トランジスタ</span>
+    <button class="tlb" type="button" data-dn="1">1個</button><button class="tlb" type="button" data-dn="2">2個（この回路）</button></div>
+  <div class="tlrow" role="group" aria-label="入口の抵抗" style="margin-top:6px"><span class="dlk">入口の抵抗</span>
+    <button class="tlb" type="button" data-rb="200000">200kΩ（ステップ10）</button><button class="tlb" type="button" data-rb="1000000">1MΩ（ステップ11でつまみを大きくしたとき）</button></div>
+  <div class="dlchain" id="dlChain"></div>
+  <p class="tlmsg" id="dlMsg" aria-live="polite"></p>
+</div>`;
+}
+const dlW=I=>Math.max(2,Math.min(100,(Math.log10(Math.max(I,1e-7))+7)/7*100));   // 0.1µA〜1A を対数で
+const dlF=I=>I>=1?'1A以上':I>=1e-3?(I*1000).toFixed(I>=.01?0:1)+'mA':(I*1e6).toFixed(I>=1e-5?0:1)+'µA';
+function dlUpdate(){
+  const box=document.getElementById('dlChain'); if(!box) return;
+  const Ib=Math.max(0,(3-.65*DL.n)/DL.rb), I1=Ib*200, I2=DL.n===2?I1*200:null, out=Math.min(DL.n===2?I2:I1,.05), need=.01, ok=out>=need;
+  const stage=(lab,sub,I,cls)=>`<div class="dls ${cls||''}"><div class="dlh"><b>${lab}</b><span>${sub}</span></div><div class="dlbar"><i style="width:${dlW(I)}%"></i><em style="left:${dlW(need)}%"></em></div><div class="dlv">${dlF(I)}</div></div>`;
+  const arrow=(t,on)=>`<div class="dla${on?' on':''}" style="--sp:${Math.max(.25,1.6-Math.log10(Math.max(1,(t)*1e7))/5)}s">${on?'×200':''}</div>`;
+  let h=stage('入口','（'+(DL.rb===200000?'200kΩ':'1MΩ')+'を通ってBへ）',Ib,'in')+arrow(Ib,true)+stage('1個目のトランジスタ',DL.n===2?'（Eから2個目のBへ）':'（Cからメロディ IC へ）',I1);
+  if(DL.n===2) h+=arrow(I1,true)+stage('2個目のトランジスタ','（Cからメロディ IC へ）',I2);
+  h+=`<div class="dlic ${ok?'ok':''}"><span class="dlspk">${ok?'🔊':'🔈'}</span><b>${ok?'♪ しっかり鳴る！':'電流が足りない…（音が小さい・鳴らない）'}</b><span class="dlneed"><i class="dlmark"></i>赤い線＝メロディICが鳴るのに必要な電流（約10mA）。数字は「流せる電流の大きさ」で、実際にはメロディICが必要な分だけ流れます。</span></div>`;
+  box.innerHTML=h;
+  document.querySelectorAll('#dlLab [data-dn]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.dn===DL.n));
+  document.querySelectorAll('#dlLab [data-rb]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.rb===DL.rb));
+  const g=DL.n===2?'200倍 × 200倍 ＝ 約4万倍':'200倍';
+  document.getElementById('dlMsg').innerHTML = DL.n===1
+    ? `トランジスタ1個だと、電流は<b>${g}</b>にしかなりません。入口の電流（${dlF(Ib)}）がとても小さいので、メロディICにとどくのは約<b>${dlF(I1)}</b>。${ok?'なんとか足ります。':'<b>足りません</b>。'}`
+    : `トランジスタを2個つなぐと、1個目で大きくした電流を、2個目がさらに大きくします（<b>${g}</b>）。入口がたった${dlF(Ib)}でも、メロディICに<b>十分な電流</b>がとどきます。このつなぎ方を<b>ダーリントン接続</b>といいます。`+
+      (DL.rb===1000000?'ステップ11では、つまみ（1MΩ）やコンデンサを通るので入口の電流がもっと小さくなります。だから2個が必要なのです。':'');
+}
+function dlInit(){
+  DL.n=2; DL.rb=200000;
+  document.querySelectorAll('#dlLab [data-dn]').forEach(b=>b.onclick=()=>{ DL.n=+b.dataset.dn; dlUpdate(); });
+  document.querySelectorAll('#dlLab [data-rb]').forEach(b=>b.onclick=()=>{ DL.rb=+b.dataset.rb; dlUpdate(); });
+  dlUpdate();
 }
 
 // ===== ③しくみを知る =====
