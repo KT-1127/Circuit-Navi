@@ -949,7 +949,8 @@ function partSVG(p,i){
     case 'cds':{ const [mx,my,a]=mid(p.a,p.b); const vert=Math.abs(Math.abs(a)-90)<20;
       s=legs(p.a,p.b)+`<circle cx="${mx}" cy="${my}" r="9" class="cds"/><path d="M${mx-4.5} ${my-4} h7 v2.7 h-7 v2.7 h7 v2.7 h-7" class="cdsl"/>`+
         (vert?`<text x="${mx-12}" y="${my+3}" class="pl" text-anchor="end">CdS</text>`:`<text x="${mx}" y="${my-12}" class="pl">CdS</text>`); break; }
-    case 'cap':{ const [mx,my]=mid(p.plus,p.minus); const [px,py]=P(p.plus); s=legs(p.plus,p.minus)+`<circle cx="${mx}" cy="${my}" r="${p.v==='1µF'?8:10}" class="capring"/><text x="${mx}" y="${my+(p.v==='1µF'?18:21)}" class="pl small">${p.v}</text>`+PB(px,py-9,true)+(()=>{const [qx,qy]=P(p.minus); return PB(qx,qy-9,false);})(); break; }
+    case 'cap':{ const [mx,my]=mid(p.plus,p.minus); const [px,py]=P(p.plus); const [qx0,qy0]=P(p.minus), cr=p.v==='1µF'?8:10, C=2*Math.PI*cr, gap=C*.16, ang=Math.atan2(qy0-my,qx0-mx)*180/Math.PI, rot=ang-((C-gap/2)/C)*360;   // 白いすき間（−の帯）を−の足の側に向ける
+      s=legs(p.plus,p.minus)+`<circle cx="${mx}" cy="${my}" r="${cr}" class="capring" style="stroke-dasharray:${(C-gap).toFixed(2)} ${gap.toFixed(2)}" transform="rotate(${rot.toFixed(1)} ${mx} ${my})"/><text x="${mx}" y="${my+(p.v==='1µF'?18:21)}" class="pl small">${p.v}</text>`+PB(px,py-9,true)+(()=>{const [qx,qy]=P(p.minus); return PB(qx,qy-9,false);})(); break; }
     case 'led':{ const [mx,my]=mid(p.plus,p.minus); const [px,py]=P(p.plus),[nx,ny]=P(p.minus);
       s=legs(p.plus,p.minus)+`<circle cx="${mx}" cy="${my}" r="26" fill="url(#glow)" class="glow" opacity="0"/><circle cx="${mx}" cy="${my}" r="8" class="ledb"/>`;
       { const L=Math.hypot(nx-mx,ny-my)||1, ux=(nx-mx)/L, uy=(ny-my)/L, cx=mx+ux*5.6, cy=my+uy*5.6;   // −側の平らな切りかき
