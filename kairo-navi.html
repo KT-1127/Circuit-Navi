@@ -400,6 +400,21 @@ h2 small{font-size:.82rem; font-weight:500; color:var(--soft)}
 .adjvr input{flex:1; height:30px; accent-color:var(--blue)}
 .adjread{margin:0; font-size:.98rem}
 .ohm{font-family:Arial,"Segoe UI",sans-serif}
+/* 参考作品（動画） */
+.works-sec{margin-top:30px}
+.works-sec h2{font-family:"M PLUS Rounded 1c",sans-serif; font-weight:800; font-size:1.25rem; margin:0 0 4px}
+.works-sec .wdesc{margin:0 0 14px; color:var(--soft); font-size:.92rem}
+.works{display:grid; gap:16px; grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.work{background:#fff; border:2px solid var(--line); border-radius:16px; overflow:hidden; display:flex; flex-direction:column}
+.work-head{padding:12px 14px 10px; display:flex; gap:10px; align-items:flex-start}
+.work-no{flex:none; width:28px; height:28px; border-radius:50%; background:var(--blue); color:#fff; font:800 .9rem/28px "M PLUS Rounded 1c",sans-serif; text-align:center}
+.work-head h3{margin:0; font-size:.92rem; line-height:1.55}
+.work-video{background:#000; aspect-ratio:16/9}
+.work-video video{width:100%; height:100%; display:block; object-fit:contain; background:#000}
+.work-body{padding:12px 14px 14px; display:flex; flex-direction:column; gap:10px; flex:1}
+.work-set{display:flex; flex-wrap:wrap; gap:6px}
+.wkchip{font-size:.78rem; padding:2px 9px; border-radius:999px; background:var(--tint); border:1px solid var(--line)}
+.work-pick{margin-top:auto; font:inherit; font-family:"M PLUS Rounded 1c",sans-serif; font-weight:800; border:0; border-radius:10px; padding:9px 12px; background:var(--blue); color:#fff; cursor:pointer}
 /* ステップ10：ダーリントン */
 .dlk{font-weight:800; font-size:.9rem; min-width:6.5em}
 .dlchain{display:grid; gap:4px; margin-top:12px}
@@ -633,6 +648,12 @@ button:focus-visible,.key:focus-visible{outline:3px solid var(--orange); outline
         </div>
       </div>
     </div>
+  </section>
+
+  <section class="works-sec" id="worksSec" hidden aria-label="参考作品">
+    <h2>🎬 実際に作った7つの回路（動画）</h2>
+    <p class="wdesc">授業で製作した参考作品です。動画で動きを確かめて、「この回路をえらぶ」を押すと、同じ設定（センサー・動かすもの・動き方）の配線図が上に出ます。</p>
+    <div class="works" id="worksGrid"></div>
   </section>
 
   <p class="foot">半固定抵抗の足は部品の下にかくれていて見えないため、穴の位置は目安です。「ためしてみる」の動きは、回路のしくみをわかりやすくしたものです。</p>
@@ -1105,6 +1126,8 @@ function render(){
   { const pb=document.getElementById('pdfBtn'); if(pb) pb.hidden = topMode!=='navi'; }
   document.querySelectorAll('[data-top]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.top===topMode));
   $('#naviPick').hidden = topMode!=='navi';
+  $('#worksSec').hidden = topMode!=='navi'; if(topMode==='navi') renderWorks();
+  if(topMode!=='navi') document.querySelectorAll('#worksGrid video').forEach(v=>v.pause());
   $('#basicsBar').hidden = topMode!=='basics';
   $('#bExplain').hidden = topMode!=='basics';
   $('#learnSec').hidden = topMode!=='learn';
@@ -1883,6 +1906,30 @@ function dlInit(){
   document.querySelectorAll('#dlLab [data-dn]').forEach(b=>b.onclick=()=>{ DL.n=+b.dataset.dn; dlUpdate(); });
   document.querySelectorAll('#dlLab [data-rb]').forEach(b=>b.onclick=()=>{ DL.rb=+b.dataset.rb; dlUpdate(); });
   dlUpdate();
+}
+
+// ===== 参考作品（動画） =====
+const WORKS=[
+  {t:'暗くなるとLEDが点灯し、明るくなると徐々に消灯する。',s:'light-dark',out:'led',d:'off',chips:['☀️ 明るさ（暗いとき）','💡 LED','⏱ オフディレイ']},
+  {t:'人がいて、明るいと徐々にメロディが流れ出す。人がいない、または暗いと徐々に消音する。',s:'person,light-bright',out:'mel',d:'on',chips:['🚶 人','☀️ 明るさ（明るいとき）','🎵 メロディ','⏱ オンディレイ']},
+  {t:'音がするとLEDが点灯し、音がなくなると徐々に消灯する。',s:'sound',out:'led',d:'off',chips:['🎤 音','💡 LED','⏱ オフディレイ']},
+  {t:'赤外線を受光するとLEDが点灯し、その後、赤外線がないと徐々に消灯する。',s:'ir',out:'led',d:'off',chips:['📡 赤外線','💡 LED','⏱ オフディレイ']},
+  {t:'人がいて、暗いとLEDが点灯し、人がいないまたは明るいと徐々に消灯する。',s:'person,light-dark',out:'led',d:'off',chips:['🚶 人','☀️ 明るさ（暗いとき）','💡 LED','⏱ オフディレイ']},
+  {t:'暗くて、音がするとLEDが点灯し、明るいまたは音がしないと徐々に消灯する。',s:'sound,light-dark',out:'led',d:'off',chips:['🎤 音','☀️ 明るさ（暗いとき）','💡 LED','⏱ オフディレイ']},
+  {t:'人がいると徐々にメロディが流れ出す。人がいないと、徐々に消音する。',s:'person',out:'mel',d:'on',chips:['🚶 人','🎵 メロディ','⏱ オンディレイ']}
+];
+function renderWorks(){
+  const g=document.getElementById('worksGrid'); if(!g || g.childElementCount) return;
+  g.innerHTML=WORKS.map((w,i)=>`<article class="work"><div class="work-head"><span class="work-no">${i+1}</span><h3>${w.t}</h3></div>
+    <div class="work-video"><video controls playsinline preload="none" poster="kairo-works/work${i+1}.jpg" title="参考作品${i+1}の動画"><source src="kairo-works/work${i+1}.mp4" type="video/mp4">お使いのブラウザでは動画を再生できません。</video></div>
+    <div class="work-body"><div class="work-set">${w.chips.map(c=>`<span class="wkchip">${c}</span>`).join('')}</div>
+    <button class="work-pick" type="button" data-wi="${i}">この回路をえらぶ ▲</button></div></article>`).join('');
+  g.querySelectorAll('[data-wi]').forEach(b=>b.onclick=()=>{ const w=WORKS[+b.dataset.wi];
+    for(const k of ['light','person','sound','ir']) sel[k]=false;
+    for(const k of w.s.split(',')){ if(k.startsWith('light-')){ sel.light=true; sel.lightMode=k.slice(6); } else sel[k]=true; }
+    sel.out=w.out; sel.delay=w.d; step=0; focusIdx=-1; view='full'; render();
+    document.querySelectorAll('#worksGrid video').forEach(v=>v.pause());
+    $('#result').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'}); });
 }
 
 // ===== ③しくみを知る =====
