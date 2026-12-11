@@ -724,6 +724,8 @@ const BASICS=(function(){
     parts:buildCircuit('r7off','led')});
   return S;
 })();
+// ①きほんを学ぶ はケーブルタイプのジャンパー線を使うので、色分け・分割をしない（cable:true）
+BASICS.forEach(st=>{ st.parts=st.parts.map(p=>p.t==='wire'?{...p,cable:true}:p); });
 if(typeof module!=='undefined') module.exports={BASES,buildCircuit,BASICS};
 // ===== 表示 =====
 const ROWS='XABCDEFGHIJY';
@@ -818,6 +820,7 @@ function partSVG(p,i){
   const mid=(a,b)=>{const [ax,ay]=P(a),[bx,by]=P(b); return [(ax+bx)/2,(ay+by)/2,Math.atan2(by-ay,bx-ax)*180/Math.PI];};
   switch(p.t){
     case 'wire':{ const [ax,ay]=P(p.a),[bx,by]=P(p.b), w=wireSpec(p), mx=(ax+bx)/2, my=(ay+by)/2;
+      if(p.cable){ s=`<line x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" class="wire" stroke="#F0453A"/><circle cx="${ax}" cy="${ay}" r="2.6" fill="#9E1C14"/><circle cx="${bx}" cy="${by}" r="2.6" fill="#9E1C14"/>`; break; }
       const num = w.n>0 ? w.n : '';
       s=`<line x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" class="wcase"/><line x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" class="wire" stroke="${w.c}"/>`+
         `<circle cx="${ax}" cy="${ay}" r="2.6" class="wend"/><circle cx="${bx}" cy="${by}" r="2.6" class="wend"/>`+
@@ -918,7 +921,8 @@ function info(p){
   const r=RES[p.v];
   const RROLE={'10k':'トランジスタに流す電気の量を決める抵抗です。','22k':'次のトランジスタのスイッチを入れる電気を調整する抵抗です。','4.7k':'電気の量を決める抵抗です。','1k':'電気の量を決める抵抗です。','68k':'電気の量を決める抵抗です。','200k':'電気の量を決める抵抗です。','150':'メロディICに流す電気の量を決める抵抗です。'};
   switch(p.t){
-    case 'wire': { const w=wireSpec(p);
+    case 'wire': { if(p.cable) return {cat:0,name:'ジャンパー線',how:`${HN(p.a)} と ${HN(p.b)} をつなぐ`,role:'部品と部品をつなぐ線です。両はしだけがつながります。'};
+      const w=wireSpec(p);
       const name = JW[w.n] ? `ジャンパー線 ${w.lab}（${w.n}マス・${w.mm}mm）` : w.n<0 ? 'ジャンパー線（ななめ・やわらかい線）' : `ジャンパー線（${w.n}マス・長い線）`;
       const extra = w.n===1 ? 'となりの穴どうしをつなぐ、いちばん短い銀色（はだか）の線です。' : JW[w.n] ? '' : 'パックにない長さなので、長い線やビニール線を切って使います。';
       const via = p.via ? `長い線のかわりに、2本の線で ${p.via}（中でつながっている列）を通してつなぎます。この列にはほかの部品をささないでください。` : '';
@@ -950,12 +954,12 @@ function splitLong(parts){
   const HALVES=['ABCDE','FGHIJ'], out=[];
   for(let p of parts){
     // 電源ライン（X・Y）は横一列ぜんぶつながっているので、ななめ線は電源側のはしを真上・真下の穴にずらしてまっすぐにする
-    if(p.t==='wire' && wireLen(p)<0){
+    if(p.t==='wire' && !p.cable && wireLen(p)<0){
       const [r,o]='XY'.includes(p.a[0])?[p.a,p.b]:'XY'.includes(p.b[0])?[p.b,p.a]:[null,null];
       if(r && !used.has(r[0]+o.slice(1))){ used.delete(r); p={...p,a:r[0]+o.slice(1),b:o}; used.add(p.a); }
     }
     const c=p.t==='wire'?p.a.slice(1):null;
-    if(!c || c!==p.b.slice(1) || wireLen(p)<=5){ out.push(p); continue; }
+    if(p.cable || !c || c!==p.b.slice(1) || wireLen(p)<=5){ out.push(p); continue; }
     const [r1,r2]=[p.a[0],p.b[0]].sort((x,y)=>PITCH_ROW[x]-PITCH_ROW[y]);
     let done=false;
     for(const H of HALVES){
