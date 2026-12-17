@@ -697,10 +697,10 @@ const MEL_A=()=>[W('A19','A21'),R('150','X22','B22'),{t:'mel',pins:['D21','D22',
 const MEL_B=()=>[W('E20','F21'),W('E22','F22'),R('150','X22','B22'),{t:'mel',pins:['H21','H22','H23'],body:'down'},{t:'spk',a:'J23',b:'Y23'}];
 
 const BASES={
- r1:{src:'参考①', sensors:{light:'dark'}, slowRise:false,
+ r1:{src:'参考①', swNote:true, sensors:{light:'dark'}, slowRise:false,
    parts:[W('X4','A4'),W('X11','A11'),W('X17','A17'),W('E5','F5'),W('E10','F10'),W('E12','F12'),W('E20','Y20'),W('F13','F18'),W('G12','G13'),W('J7','Y7'),W('J11','Y11'),W('J19','Y19'),
      VR('100k','D3','B4','D5'),R('10k','X10','C10'),R('22k','A12','A16'),TR('1015',['D10','D11','D12']),TR('1815',['B16','B17','B18']),TR('1815',['D18','D19','D20']),
-     R('10k','G6','G10'),TR('1815',['H5','H6','H7']),CAP('47µF','H12','H11'),SW('J12','J14','Y12','Y14'),{t:'cds',a:'J5',b:'Y5'},VR('1M','I17','G18','I19')],
+     R('10k','G6','G10'),TR('1815',['H5','H6','H7']),CAP('47µF','H12','H11'),SW('J13','J15','Y13','Y15'),{t:'cds',a:'J5',b:'Y5'},VR('1M','I17','G18','I19')],
    stage:'A', native:'led'},
  r2:{src:'参考②', sensors:{person:true,light:'bright'}, slowRise:true,
    parts:[W('X3','A3'),W('X10','A10'),W('X17','A17'),W('A11','A12'),W('D13','D15'),W('E5','Y5'),W('E12','F12'),W('E13','F13'),W('E15','F15'),W('E20','Y20'),W('J10','Y10'),W('J14','Y14'),
@@ -708,15 +708,15 @@ const BASES={
      TR('1815',['G8','G9','G10']),R('4.7k','I8','Y8'),VR('1M','I11','G12','I13'),R('22k','A13','A16'),CAP('47µF','H15','H14'),SW('J15','J17','Y15','Y17'),
      TR('1815',['B16','B17','B18']),TR('1815',['D18','D19','D20'])],
    stage:'A', native:'mel'},
- r3:{src:'参考③', sensors:{sound:true}, slowRise:false,
+ r3:{src:'参考③', swNote:true, sensors:{sound:true}, slowRise:false,
    parts:[W('A3','A4'),W('C8','C10'),W('E3','Y3'),W('E9','Y9'),W('X11','A11'),W('X17','A17'),W('E12','F12'),W('E20','Y20'),W('F13','F18'),W('G12','G13'),W('J11','Y11'),W('J19','Y19'),
      R('1k','X5','B5'),R('200k','X7','B7'),R('10k','X8','B8'),CAP('1µF','C5','C7'),{t:'mic',plus:'E5',minus:'E4'},TR('1815',['D7','D8','D9']),TR('1815',['D10','D11','D12']),
-     R('22k','A12','A16'),TR('1815',['B16','B17','B18']),TR('1815',['D18','D19','D20']),CAP('47µF','H12','H11'),SW('J12','J14','Y12','Y14'),VR('1M','I17','G18','I19')],
+     R('22k','A12','A16'),TR('1815',['B16','B17','B18']),TR('1815',['D18','D19','D20']),CAP('47µF','H12','H11'),SW('J13','J15','Y13','Y15'),VR('1M','I17','G18','I19')],
    stage:'A', native:'led'},
- r4:{src:'参考④', sensors:{ir:true}, slowRise:false,
+ r4:{src:'参考④', swNote:true, sensors:{ir:true}, slowRise:false,
    parts:[W('X4','A4'),W('X8','A8'),W('X17','A17'),W('D9','D12'),W('E5','F5'),W('E12','F12'),W('E20','Y20'),W('F13','F18'),W('G12','G13'),W('J11','Y11'),W('J19','Y19'),
      {t:'ir',vp:'C4',vm:'C5',vo:'C6'},R('4.7k','E6','E10'),TR('1015',['C8','C9','C10'],'up'),R('10k','I5','Y5'),R('22k','A12','A16'),
-     TR('1815',['B16','B17','B18']),TR('1815',['D18','D19','D20']),CAP('47µF','H12','H11'),SW('J12','J14','Y12','Y14'),VR('1M','I17','G18','I19')],
+     TR('1815',['B16','B17','B18']),TR('1815',['D18','D19','D20']),CAP('47µF','H12','H11'),SW('J13','J15','Y13','Y15'),VR('1M','I17','G18','I19')],
    stage:'A', native:'led'},
  r5:{src:'参考⑤', sensors:{person:true,light:'dark'}, slowRise:false,
    parts:[W('X3','A3'),W('X13','A13'),W('X19','A18'),W('C11','C12'),W('E5','F5'),W('E7','F7'),W('E12','F12'),W('E14','F14'),W('E21','Y21'),W('F15','F19'),W('G14','G15'),W('J5','Y5'),W('J9','Y9'),W('J13','Y13'),W('J20','Y20'),
@@ -761,9 +761,9 @@ function buildCircuit(id,out){
   const without=(parts,drop)=>parts.filter(p=>!drop.some(d=>JSON.stringify(d)===JSON.stringify(p)));
   const r1=BASES.r1.parts, r6=BASES.r6.parts;
   const RIGHT4=[W('X17','A17'),W('E12','F12'),W('E20','Y20'),W('F13','F18'),W('G12','G13'),W('J11','Y11'),W('J19','Y19'),
-    R('22k','A12','A16'),TR('1815',['B16','B17','B18']),TR('1815',['D18','D19','D20']),CAP('47µF','H12','H11'),SW('J12','J14','Y12','Y14'),VR('1M','I17','G18','I19')];
+    R('22k','A12','A16'),TR('1815',['B16','B17','B18']),TR('1815',['D18','D19','D20']),CAP('47µF','H12','H11'),SW('J13','J15','Y13','Y15'),VR('1M','I17','G18','I19')];
   const IRFRONT=[{t:'ir',vp:'C2',vm:'C3',vo:'C4'},W('X2','A2'),W('E3','F3'),R('10k','I3','Y3'),R('4.7k','D4','D8'),TR('1015',['C6','C7','C8'],'up'),
-    W('X6','A6'),W('E6','F6'),W('G6','G8'),TR('1815',['H7','H8','H9']),W('E9','F9'),W('D9','D12')];
+    W('X5','A6'),W('E6','F6'),W('G6','G8'),TR('1815',['H7','H8','H9']),W('E9','F9'),W('D9','D12')];
   Object.assign(BASES,{
     n1:{src:'参考①', isNew:true, change:'CdSと100kΩの半固定抵抗の役わりを入れかえて、明るいときに反応するようにしました。', sensors:{light:'bright'}, slowRise:false,
       parts: without(r1,[W('X4','A4'),{t:'cds',a:'J5',b:'Y5'}]).concat([W('E4','Y4'),{t:'cds',a:'X5',b:'A5'}]), stage:'A', native:'led'},
@@ -786,7 +786,7 @@ function buildCircuit(id,out){
 (function(){
   const s=JSON.stringify; const has=(list,p)=>list.some(q=>s(q)===s(p));
   const RIGHT4=[W('X17','A17'),W('E12','F12'),W('E20','Y20'),W('F13','F18'),W('G12','G13'),W('J11','Y11'),W('J19','Y19'),
-    R('22k','A12','A16'),TR('1815',['B16','B17','B18']),TR('1815',['D18','D19','D20']),CAP('47µF','H12','H11'),SW('J12','J14','Y12','Y14'),VR('1M','I17','G18','I19')];
+    R('22k','A12','A16'),TR('1815',['B16','B17','B18']),TR('1815',['D18','D19','D20']),CAP('47µF','H12','H11'),SW('J13','J15','Y13','Y15'),VR('1M','I17','G18','I19')];
   const BACK_ON=[W('E12','F12'),VR('1M','I11','G12','I13'),W('E13','F13'),R('22k','A13','A16'),W('D13','D15'),W('E15','F15'),CAP('47µF','H15','H14'),W('J14','Y14'),
     SW('J15','J17','Y15','Y17'),TR('1815',['B16','B17','B18']),W('X17','A17'),TR('1815',['D18','D19','D20']),W('E20','Y20')];
   const FRONT1=BASES.r1.parts.filter(p=>!has(RIGHT4,p));
@@ -838,7 +838,7 @@ const BASICS=(function(){
   add({n:6,title:'抵抗器を入れてみよう②（半固定ボリューム）',goal:'つまみで抵抗を変えられる「半固定ボリューム」を使う。',out:'led',always:true,vrTry:true,
     learn:'半固定ボリュームは、つまみを回すと抵抗が変わる部品です。明るさを自由に変えられます。',
     parts:[VR('100k','D7','B8','D9'), W('X9','A9'),
-           L('E8','F8'), W('H8','Y8'), W('X12','A12'), L('E12','F12'), W('H12','Y12')]});
+           L('E8','F8'), W('H8','Y8'), W('X13','A13'), L('E13','F13'), W('H13','Y13')]});
   add({n:7,title:'暗くなったらLEDをつけよう①',goal:'CdSとトランジスタを使って、暗くなると自動でLEDがつく回路。',out:'led',sensors:{light:'dark'},
     learn:'トランジスタは「小さな電気で大きな電気を切りかえるスイッチ」。CdSが暗さを感じ、トランジスタがLEDをONにします。',
     parts:[W('X9','A9'), R('68k','X8','C8'), W('E8','F8'), L('E9','F9'),
@@ -871,6 +871,8 @@ const ROWS='XABCDEFGHIJY';
 const YR=[34,74,100,126,152,178,236,262,288,314,340,380];
 const XC=c=>24+(c-1)*26;
 const P=s=>[XC(+s.slice(1)), YR[ROWS.indexOf(s[0])]];
+// 実物の電源ライン（X・Y）は穴が5個ずつのまとまり（1〜5・7〜11・13〜17・19〜23列）。6・12・18列には穴がない
+const hasHole=(r,c)=>!('XY'.includes(r) && +c%6===0);
 const HN=s=>s[0]+'-'+s.slice(1);
 // ---- ジャンパー線の長さと色（サンハヤト ジャンプワイヤパック SKS-01〜05 に合わせる） ----
 // 実物のブレッドボードでの位置（1マス=2.54mm）。E と F の間（中央のみぞ）は3マス、電源ライン（X・Y）と A・J の間は2マス。
@@ -881,13 +883,15 @@ const JW={
   3:{c:'#FF8F1F',t:'#2A2F3A',lab:'オレンジ',mm:'7.62',model:'SKS-03'},
   4:{c:'#FFD91A',t:'#2A2F3A',lab:'黄',mm:'10.16',model:'SKS-04'},
   5:{c:'#2E9B4A',t:'#FFFFFF',lab:'緑',mm:'12.70',model:'SKS-05'},
-  0:{c:'#7A5AC8',t:'#FFFFFF',lab:'むらさき',mm:'',model:''}   // パックにない長さ・ななめ
+  0:{c:'#7A5AC8',t:'#FFFFFF',lab:'むらさき',mm:'',model:''}   // パックにない長さ
 };
 function wireLen(p){
   const dc=Math.abs(+p.a.slice(1)-+p.b.slice(1)), dr=Math.abs(PITCH_ROW[p.a[0]]-PITCH_ROW[p.b[0]]);
   return (dc&&dr) ? -1 : dc+dr;   // -1 = ななめ
 }
-function wireSpec(p){ const n=wireLen(p); return {n, ...(JW[n]||JW[0])}; }
+// となりの列へ電源ライン（X・Y）からななめにさす線は約2.2マスなので、赤（2マス）の線でとどく
+const isDiagRed=p=>wireLen(p)<0 && Math.abs(+p.a.slice(1)-+p.b.slice(1))===1 && Math.abs(PITCH_ROW[p.a[0]]-PITCH_ROW[p.b[0]])===2;
+function wireSpec(p){ const n=isDiagRed(p)?2:wireLen(p); return {n, ...(JW[n]||JW[0])}; }
 const $=s=>document.querySelector(s);
 const BAND={black:'#1f1f1f',brown:'#8B4A1E',red:'#D9312B',orange:'#F08A24',yellow:'#F5D000',green:'#1FA34A',blue:'#1E6FD9',violet:'#8A3FD1',gray:'#9A9A9A',gold:'#C9A227'};
 const RES={'10k':{lab:'10kΩ',b:['brown','black','orange'],t:'茶・黒・橙'},'22k':{lab:'22kΩ',b:['red','red','orange'],t:'赤・赤・橙'},'4.7k':{lab:'4.7kΩ',b:['yellow','violet','red'],t:'黄・紫・赤'},
@@ -1038,7 +1042,7 @@ function drawBoard(parts, opts){
   s+=`<text x="16" y="${YR[0]+5}" class="rail p">＋</text><text x="16" y="${YR[11]+5}" class="rail m">−</text>`;
   [...ROWS].forEach((r,i)=>s+=`<text x="${XC(24)+2}" y="${YR[i]+4.5}" class="rowl">${r}</text>`);
   for(const c of [5,10,15,20]){ s+=`<text x="${XC(c)}" y="20" class="coll">${c}</text><text x="${XC(c)}" y="403" class="coll">${c}</text>`; }
-  for(let r=0;r<12;r++) for(let c=2;c<=23;c++) s+=`<rect x="${XC(c)-3.3}" y="${YR[r]-3.3}" width="6.6" height="6.6" class="hole"/>`;
+  for(let r=0;r<12;r++) for(let c=2;c<=23;c++) if(hasHole(ROWS[r],c)) s+=`<rect x="${XC(c)-3.3}" y="${YR[r]-3.3}" width="6.6" height="6.6" class="hole"/>`;
   s+=`<rect x="2" y="2" width="644" height="414" rx="10" class="night" id="night" opacity="0"/>`;
   parts.forEach((p,i)=>{
     let cls='part';
@@ -1066,7 +1070,7 @@ function info(p){
     case 'wire': { if(p.cable) return {cat:0,name:'ジャンパー線',how:`${HN(p.a)} と ${HN(p.b)} をつなぐ`,role:'部品と部品をつなぐ線です。両はしだけがつながります。'};
       const w=wireSpec(p);
       const name = JW[w.n] ? `ジャンパー線 ${w.lab}（${w.n}マス・${w.mm}mm）` : w.n<0 ? 'ジャンパー線（ななめ・やわらかい線）' : `ジャンパー線（${w.n}マス・長い線）`;
-      const extra = w.n===1 ? 'となりの穴どうしをつなぐ、いちばん短い銀色（はだか）の線です。' : JW[w.n] ? '' : 'パックにない長さなので、長い線やビニール線を切って使います。';
+      const extra = isDiagRed(p) ? `${HN(p.b)} の${p.a[0]==='X'?'真上':'真下'}の電源ラインには穴がないので、となりの列の ${HN(p.a)} へななめにさします。` : w.n===1 ? 'となりの穴どうしをつなぐ、いちばん短い銀色（はだか）の線です。' : JW[w.n] ? '' : 'パックにない長さなので、長い線やビニール線を切って使います。';
       const via = p.via ? `長い線のかわりに、2本の線で ${p.via}（中でつながっている列）を通してつなぎます。この列にはほかの部品をささないでください。` : '';
       return {cat:w.n>0?w.n/10:0.9,name,chip:w.c,how:`${HN(p.a)} と ${HN(p.b)} をつなぐ`,role:'部品と部品をつなぐ線です。両はしだけがつながります。'+extra+via}; }
     case 'res': return {cat:1,name:`抵抗 ${r.lab}（${r.t}）`,how:`${HN(p.a)} と ${HN(p.b)} に差す`,role:RROLE[p.v]||'電気の量を決める抵抗です。',bands:r.t};
@@ -1095,10 +1099,10 @@ function splitLong(parts){
   const used=new Set(); for(const p of parts) for(const h of holesOf(p)) used.add(h);
   const HALVES=['ABCDE','FGHIJ'], out=[];
   for(let p of parts){
-    // 電源ライン（X・Y）は横一列ぜんぶつながっているので、ななめ線は電源側のはしを真上・真下の穴にずらしてまっすぐにする
+    // 電源ライン（X・Y）は横一列ぜんぶつながっているので、ななめ線は電源側のはしを真上・真下の穴にずらしてまっすぐにする（真上・真下に穴がない列は、ななめのまま）
     if(p.t==='wire' && !p.cable && wireLen(p)<0){
       const [r,o]='XY'.includes(p.a[0])?[p.a,p.b]:'XY'.includes(p.b[0])?[p.b,p.a]:[null,null];
-      if(r && !used.has(r[0]+o.slice(1))){ used.delete(r); p={...p,a:r[0]+o.slice(1),b:o}; used.add(p.a); }
+      if(r && hasHole(r[0],o.slice(1)) && !used.has(r[0]+o.slice(1))){ used.delete(r); p={...p,a:r[0]+o.slice(1),b:o}; used.add(p.a); }
     }
     const c=p.t==='wire'?p.a.slice(1):null;
     if(p.cable || !c || c!==p.b.slice(1) || wireLen(p)<=5){ out.push(p); continue; }
@@ -1171,7 +1175,7 @@ function render(){
   if(r.none){ res.classList.add('empty'); $('#emptyMsg').textContent=r.none; current=null; stopAudio(); return; }
   res.classList.remove('empty');
   const id=r.id, base=BASES[id];
-  if(!current || current.id!==id || current.out!==sel.out){ st.level=0; step=0; focusIdx=-1; }   // 回路が変わったら組み立て手順は最初から
+  if(!current || current.id!==id || current.out!==sel.out){ st.level=0; if(current) step=0; focusIdx=-1; }   // 回路が変わったら組み立て手順は最初から（開いた直後は URL の step を生かす）
   const kd=kindOf(id,sel.out); const derived=kd!=='print';
   const parts=ordered(buildCircuit(id,sel.out));
   current={id,base,parts,derived,out:sel.out};
@@ -1183,7 +1187,7 @@ function render(){
 }
 function renderMemo(base,kd){
   const shift = base.stage==='B'&&sel.out==='mel' ? '線が部品の上を通らないように、出力のトランジスタ2個と22kΩを1列左にずらしています。' : '';
-  $('#memoText').textContent = kd==='print' ? `${base.src}の配置図そのままです。`
+  $('#memoText').textContent = kd==='print' ? (base.swNote ? `${base.src}の配置図をもとにしています。押しボタンスイッチは、配置図では12・14列ですが、Y-12には穴がないので、プリントの実物写真と同じ13・15列にしています。` : `${base.src}の配置図そのままです。`)
     : kd==='swap' ? `${base.src}をもとに、LEDとメロディの部分を入れかえています。${shift}`
     : `${base.src}をもとに設計した回路です。${base.change||''}${base.native!==sel.out?'あわせて、LEDとメロディの部分を入れかえています。':''}${shift}キットの部品だけを使い、電流が流れすぎないことを計算で確かめていますが、授業の前に実物で動作を確かめてください。`;
   $('.memo').hidden=false;
@@ -1195,7 +1199,7 @@ function renderPlist(parts){
 function renderBasics(){
   const s=BASICS[bStep];
   const parts=ordered(s.parts);
-  if(!current || current.id!=='basic'+s.n){ step=0; focusIdx=-1; }   // ステップが変わったら組み立て手順は最初から
+  if(!current || current.id!=='basic'+s.n){ if(current) step=0; focusIdx=-1; }   // ステップが変わったら組み立て手順は最初から
   current={id:'basic'+s.n, base:s, parts, derived:false, out:s.out};
   $('#bNo').textContent=`ステップ ${s.n} / 11`;
   $('#bTitle').textContent=s.title;
@@ -1552,7 +1556,7 @@ const FIG={
     p+=`<rect x="28" y="14" width="258" height="16" rx="8" fill="#FFE0DC" stroke="#E8402F" stroke-width="1.5"/><rect x="28" y="220" width="258" height="16" rx="8" fill="#DCE8FF" stroke="#2F6FE0" stroke-width="1.5"/>`;
     p+=`<rect x="${X(3)-9}" y="40" width="18" height="80" rx="8" fill="#FFE7C2" stroke="#F28A1E" stroke-width="1.5"/><rect x="${X(3)-9}" y="132" width="18" height="80" rx="8" fill="#DDF3E6" stroke="#1FA463" stroke-width="1.5"/>`;
     p+=`<rect x="${X(7)-9}" y="40" width="18" height="80" rx="8" fill="#FFE7C2" stroke="#F28A1E" stroke-width="1.5"/>`;
-    rows.forEach(([r,y])=>{ p+=fL(16,y,r,'middle',r==='X'?'fg-t fg-red':r==='Y'?'fg-t fg-blue':'fg-t'); for(let c=1;c<=10;c++) p+=`<rect x="${X(c)-3.5}" y="${y-3.5}" width="7" height="7" fill="#fff" stroke="#3A4256" stroke-width="1.1"/>`; });
+    rows.forEach(([r,y])=>{ p+=fL(16,y,r,'middle',r==='X'?'fg-t fg-red':r==='Y'?'fg-t fg-blue':'fg-t'); for(let c=1;c<=10;c++) if(hasHole(r,c)) p+=`<rect x="${X(c)-3.5}" y="${y-3.5}" width="7" height="7" fill="#fff" stroke="#3A4256" stroke-width="1.1"/>`; });
     [3,7].forEach(c=>p+=fL(X(c),252,String(c),'middle','fg-ts'));
     p+=fFlow('M34 22H280',{n:6,dur:4,cls:'fdot r',r:2.6})+fFlow('M280 228H34',{n:6,dur:4,cls:'fdot b',r:2.6})+
       fFlow(`M${X(3)} 44V116`,{n:3,dur:2,r:2.6})+fFlow(`M${X(3)} 136V208`,{n:3,dur:2,cls:'fdot g',r:2.6})+fFlow(`M${X(7)} 44V116`,{n:3,dur:2,r:2.6});
@@ -2126,7 +2130,7 @@ const LEARN=[
       <li><b style="color:#B35A00">同じ列番号の A〜E の5つの穴</b>は、中でつながっています（だいだい色）。</li>
       <li><b style="color:#14804A">F〜J の5つの穴</b>も同じです（みどり色）。</li>
       <li>真ん中の溝をはさんだ <b>E と F はつながっていません</b>。</li>
-      <li><b style="color:#D9311F">X列（＋）</b>と<b style="color:#2558C9">Y列（−）</b>は、横一列につながった電源用の列です。</li>
+      <li><b style="color:#D9311F">X列（＋）</b>と<b style="color:#2558C9">Y列（−）</b>は、横一列につながった電源用の列です。穴は5個ずつに分かれていて、<b>6・12・18列目には穴がありません</b>が、中ではつながっています。</li>
       <li>となりの列（3列目と4列目など）は、つながっていません。</li>
     </ul></div>
     <p class="tip">⚠ 1つの部品の2本の足を、<b>つながっている同じグループの穴</b>にさすと、電流が部品を通らず素通りしてしまい、部品がはたらきません。</p>
